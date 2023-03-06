@@ -1,10 +1,754 @@
+﻿using HtmlAgilityPack;
+using Jamakkol.DrikPanchang;
+using Jamakkol.Extensions;
+using Jamakkol.Logic;
+using Newtonsoft.Json;
+using System.Data;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
+using HtmlDocument = HtmlAgilityPack.HtmlDocument;
+
 namespace Jamakkol
 {
     public partial class Form1 : Form
     {
+        bool isDayTime;
+
+        // Declare a public property to access the DatePicker value
+        public DateTime SelectedDate
+        {
+            get { return dateTimePicker1.Value; }
+            set { dateTimePicker1.Value = value; }
+        }
+
+        public DataGridView SunriseSunset
+        {
+            get { return dataGridView2; }
+        }
+
+        public DataTable WorldCities;
+        public DataTable PanchangData;
+
+        public string SelectedHour
+        {
+            get
+            {
+                int currentHour = DateTime.Now.Hour;
+                string defaultValue = currentHour.ToString("D2"); // Format as two-digit string
+
+                if (comboBoxHours.SelectedItem == null)
+                {
+                    if (comboBoxHours.Items.Contains(defaultValue))
+                    {
+                        return defaultValue;
+                    }
+                    else
+                    {
+                        return null;
+                    }
+                }
+                else
+                {
+                    return comboBoxHours.SelectedItem.ToString();
+                }
+            }
+        }
+
+        public string SelectedMinutes
+        {
+            get
+            {
+                int currentHour = DateTime.Now.Minute;
+                string defaultValue = currentHour.ToString("D2"); // Format as two-digit string
+
+                if (comboBoxMinutes.SelectedItem == null)
+                {
+                    if (comboBoxMinutes.Items.Contains(defaultValue))
+                    {
+                        return defaultValue;
+                    }
+                    else
+                    {
+                        return null;
+                    }
+                }
+                else
+                {
+                    return comboBoxMinutes.SelectedItem.ToString();
+                }
+            }
+        }
+
+        public string GeoNameId { get; set; }
+        public string TextBox1Value
+        {
+            get { return textBox1.Text; }
+            set { textBox1.Text = value; }
+        }
+
+        public string geoNameId;
         public Form1()
         {
             InitializeComponent();
+            label2.Visible = false;
+            dateTimePicker1.CustomFormat = "yyyy-MM-dd";
+            panel1.Invalidate();
+            dataGridView3.Visible = false;
+            dataGridView2.Visible = false;
+            button1.Enabled = false;
         }
+
+        private void OnDateTimePickerValueChanged(object sender, EventArgs e)
+        {
+            SelectedDate = dateTimePicker1.Value;
+        }
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            DateTime dateTime = DateTime.Now; // Example DateTime object
+            string timeString = dateTime.ToString("HH:mm");
+            panel2.Visible = false;
+
+            // Add the hours and minutes to separate ComboBoxes
+            comboBoxHours.Text = timeString.Split(':')[0];
+            comboBoxMinutes.Text = timeString.Split(':')[1];
+
+            dataGridView1.Visible = false;
+            dataGridView2.Visible = false;
+            // Auto scale the Form and its controls
+            this.AutoScaleMode = AutoScaleMode.Dpi;
+
+            // Set the Form's size and position
+            this.Width = Screen.PrimaryScreen.WorkingArea.Width;
+            this.Height = Screen.PrimaryScreen.WorkingArea.Height;
+            this.Left = 0;
+            this.Top = 0;
+
+            // Scale the Form's controls to match the screen DPI
+            float dpi = Graphics.FromHwnd(this.Handle).DpiX;
+            this.Scale(new SizeF(dpi / 96, dpi / 96));
+            //DataTable dt = WorldCitiesToComboBox();
+            WorldCities = WorldCitiesToComboBox();
+            comboBoxLocation.DataSource = WorldCities;
+            comboBoxLocation.DisplayMember = "City";
+            comboBoxLocation.ValueMember = "City";
+            comboBoxLocation.SelectedValue = "Canberra";
+            btnGetGeoCodes.Click += new EventHandler(btnGetGeoCodes_Click_1);
+            btnGetGeoCodes.Click += new EventHandler(btnGetGeoCodes_Click);
+            dataGridView1.DefaultCellStyle.ForeColor = Color.Blue;
+            dataGridView1.DefaultCellStyle.BackColor = Color.Beige;
+            dataGridView2.DefaultCellStyle.ForeColor = Color.Blue;
+            dataGridView2.DefaultCellStyle.BackColor = Color.Beige;
+            dataGridView3.DefaultCellStyle.ForeColor = Color.Blue;
+            dataGridView3.DefaultCellStyle.BackColor = Color.Beige;
+        }
+        private void btnGetGeoCodes_Click_1(object sender, EventArgs e)
+        {
+
+            foreach (Control control in panel1.Controls)
+            {
+                if (control is TextBox)
+                {
+                    TextBox textBox = (TextBox)control;
+                    textBox.Text = string.Empty;
+                }
+            }
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            foreach (Control control in panel1.Controls)
+            {
+                if (control is TextBox)
+                {
+                    TextBox textbox = (TextBox)control;
+                    textbox.Text = string.Empty;
+                }
+            }
+            GetSunVeedhi(dataGridView3);
+            SetAarudam();
+            SetMandi();
+            CalculateJamamGrah();
+            panel2.Visible = true;
+        }
+        private void CalculateJamamGrah()
+        {
+            string weekday = SelectedDate.ToString("dddd");
+            OuterPlanets jamaGraha = new OuterPlanets();
+            List<string> order = jamaGraha.getJamaGraha(weekday, SelectedHour + ":" + SelectedMinutes, isDayTime);
+
+            //// Define an array of labels in the order you want to set their text
+            //System.Windows.Forms.Label[] labels = { label3, label4, label5, label6, label7, label8, label9, label10 };
+            //int orderIndex = 2;
+            //// Loop through the labels and set their text based on the order array
+            //for (int i = 0; i < labels.Length; i++)
+            //{
+
+            //    // Get the index of the order array based on the label's position
+            //    //int orderIndex = (i + int.Parse(order[1]) - 3) % order.Count;
+
+            //    // Set the label's text to the corresponding value from the order array
+            //    labels[i].Text = order[orderIndex];
+            //    orderIndex++;
+            //}
+            switch (order[1])
+            {
+                case "12":
+                    label3.Text = order[2];
+                    label4.Text = order[3];
+                    label5.Text = order[4];
+                    label6.Text = order[5];
+                    label7.Text = order[6];
+                    label8.Text = order[7];
+                    label9.Text = order[8];
+                    label10.Text = order[9];
+                    break;
+                case "10":
+
+                    label4.Text = order[2];
+                    label5.Text = order[3];
+                    label6.Text = order[4];
+                    label7.Text = order[5];
+                    label8.Text = order[6];
+                    label9.Text = order[7];
+                    label10.Text = order[8];
+                    label3.Text = order[9];
+                    break;
+                case "9":
+                    label5.Text = order[2];
+                    label6.Text = order[3];
+                    label7.Text = order[4];
+                    label8.Text = order[5];
+                    label9.Text = order[6];
+                    label10.Text = order[7];
+                    label3.Text = order[8];
+                    label4.Text = order[9];
+                    break;
+                case "7":
+                    label6.Text = order[2];
+                    label7.Text = order[3];
+                    label8.Text = order[4];
+                    label9.Text = order[5];
+                    label10.Text = order[6];
+                    label3.Text = order[7];
+                    label4.Text = order[8];
+                    label5.Text = order[9];
+                    break;
+                case "6":
+                    label7.Text = order[2];
+                    label8.Text = order[3];
+                    label9.Text = order[4];
+                    label10.Text = order[5];
+                    label3.Text = order[6];
+                    label4.Text = order[7];
+                    label5.Text = order[8];
+                    label6.Text = order[9];
+                    break;
+                case "4":
+                    label8.Text = order[2];
+                    label9.Text = order[3];
+                    label10.Text = order[4];
+                    label3.Text = order[5];
+                    label4.Text = order[6];
+                    label5.Text = order[7];
+                    label6.Text = order[8];
+                    label7.Text = order[9];
+                    break;
+                case "3":
+                    label9.Text = order[2];
+                    label10.Text = order[3];
+                    label3.Text = order[4];
+                    label4.Text = order[5];
+                    label5.Text = order[6];
+                    label6.Text = order[7];
+                    label7.Text = order[8];
+                    label8.Text = order[9];
+                    break;
+                case "1":
+                    label10.Text = order[2];
+                    label3.Text = order[3];
+                    label4.Text = order[4];
+                    label5.Text = order[5];
+                    label6.Text = order[6];
+                    label7.Text = order[7];
+                    label8.Text = order[8];
+                    label9.Text = order[9];
+                    break;
+            }
+        }
+
+
+        private void GetSunVeedhi(DataGridView dataGridView)
+        {
+            VeedhiCalcs veedhiCalcs = new VeedhiCalcs();
+            string veedhi = veedhiCalcs.SunVeedhi(dataGridView);
+            switch (veedhi)
+            {
+                case "Mesh":
+                    AppendTextBoxValue(1, "Veedhi");
+                    break;
+                case "Vibh":
+                    AppendTextBoxValue(2, "Veedhi");
+                    break;
+                case "Mitu":
+                    AppendTextBoxValue(3, "Veedhi");
+                    break;
+                case "Kark":
+                    AppendTextBoxValue(4, "Veedhi");
+                    break;
+                case "Simh":
+                    AppendTextBoxValue(5, "Veedhi");
+                    break;
+                case "Kany":
+                    AppendTextBoxValue(6, "Veedhi");
+                    break;
+                case "Tula":
+                    AppendTextBoxValue(7, "Veedhi");
+                    break;
+                case "Vris":
+                    AppendTextBoxValue(8, "Veedhi");
+                    break;
+                case "Dhan":
+                    AppendTextBoxValue(9, "Veedhi");
+                    break;
+                case "Maka":
+                    AppendTextBoxValue(10, "Veedhi");
+                    break;
+                case "Kumb":
+                    AppendTextBoxValue(11, "Veedhi");
+                    break;
+                case "Meen":
+                    AppendTextBoxValue(12, "Veedhi");
+                    break;
+                default:
+                    MessageBox.Show($"{veedhi} is unknown check spelling");
+                    break;
+            }
+        }
+
+        private async void btnGetGeoCodes_Click(object sender, EventArgs e)
+        {
+            dateTimePicker1.ValueChanged += new EventHandler(OnDateTimePickerValueChanged);
+            string formattedDate = SelectedDate.ToString("dd/MM/yyyy");
+            PanchangData = null;
+            PanchangData = await GetSunriseSunSetV2(GeoNameId, formattedDate);
+            dataGridView2.DataSource = PanchangData;
+            dataGridView2.Visible = true;
+            dataGridView2.DefaultCellStyle.ForeColor = Color.Blue;
+            dataGridView2.DefaultCellStyle.BackColor = Color.Beige;
+            dataGridView2.AutoResizeColumns();
+            dataGridView2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
+            dataGridView2.AllowUserToAddRows = false;
+
+            PanchangData = null;
+            if (!string.IsNullOrEmpty(comboBoxLocation.Text))
+            {
+                GetLatLan();
+                Task t = GetPlanetaryPositions(geoNameId);
+                await t;
+                dataGridView1.Visible = true;
+                dataGridView2.Visible = true;
+                dataGridView3.Visible = true;
+            }
+            else
+            {
+                label2.Visible = true;
+            }
+            button1.Enabled = true;
+
+        }
+
+        public void SetAarudam()
+        {
+            AarudamCalcs aarudamCalcs = new AarudamCalcs();
+            int sign = aarudamCalcs.AarudaCalculate(int.Parse(SelectedMinutes));
+            AppendTextBoxValue(sign, "Aarudam");
+        }
+
+        public void SetMandi()
+        {
+            int zoidac;
+            double degrees;
+            int hour, min, sec;
+            MandiCalcs mandiCalcs = new MandiCalcs();
+            mandiCalcs.GetMandi(dataGridView1, dataGridView2, dataGridView3, out zoidac, out degrees, out isDayTime);
+            DegreesExtensions.ConvertDecimalToDMS(degrees, out hour, out min, out sec);
+
+            AppendTextBoxValue(zoidac, $"Mandi \n{hour}° {min}' {sec}''");
+        }
+
+        public void AppendTextBoxValue(int sign, string value)
+        {
+            switch (sign)
+            {
+                case 1:
+                    textBox1.AppendText(value + Environment.NewLine);
+                    break;
+                case 2:
+                    textBox2.AppendText(value + Environment.NewLine);
+                    break;
+                case 3:
+                    textBox3.AppendText(value + Environment.NewLine);
+                    break;
+                case 4:
+                    textBox4.AppendText(value + Environment.NewLine);
+                    break;
+                case 5:
+                    textBox5.AppendText(value + Environment.NewLine);
+                    break;
+                case 6:
+                    textBox6.AppendText(value + Environment.NewLine);
+                    break;
+                case 7:
+                    textBox7.AppendText(value + Environment.NewLine);
+                    break;
+                case 8:
+                    textBox8.AppendText(value + Environment.NewLine);
+                    break;
+                case 9:
+                    textBox9.AppendText(value + Environment.NewLine);
+                    break;
+                case 10:
+                    textBox10.AppendText(value + Environment.NewLine);
+                    break;
+                case 11:
+                    textBox11.AppendText(value + Environment.NewLine);
+                    break;
+                case 12:
+                    textBox12.AppendText(value + Environment.NewLine);
+                    break;
+            }
+
+        }
+
+        private async Task GetLatLan()
+        {
+            string latDirection = string.Empty;
+            string lngDirection = string.Empty;
+            string lat = string.Empty;
+            string lng = string.Empty;
+            DataTable dt = new DataTable();
+            string locationName = comboBoxLocation.Text;
+            string date = dateTimePicker1.Value.Date.ToString("dd/MM/yyyy") + " " + comboBoxHours.SelectedItem + ":" + comboBoxMinutes.SelectedItem + ":" + "00";
+            using var client = new HttpClient();
+            var response = await Task.Run(() => client.GetAsync($"https://geocode.maps.co/search?q={locationName}"));
+            var responseBody = await Task.Run(() => response.Content.ReadAsStringAsync());
+            var geoCodeModel = JsonConvert.DeserializeObject<List<GeoCode>>(responseBody);
+            if (geoCodeModel.Count > 0)
+            {
+
+                foreach (var location in geoCodeModel)
+                {
+                    latDirection = location.lat.Contains("-") ? "SOUTH" : "NORTH";
+                    lngDirection = location.lon.Contains("-") ? "WEST" : "EAST";
+                    lat = location.lat;
+                    lng = location.lon;
+                    //dataGridView1.Rows.Add(location.lat, latDirection, location.lon, lngDirection, locationName, date);
+                    break;
+
+                }
+                dt.Columns.Add("Latitude", typeof(string));
+                dt.Columns.Add("Lat Direction", typeof(string));
+                dt.Columns.Add("Longitude", typeof(string));
+                dt.Columns.Add("Lng Direction", typeof(string));
+                dt.Columns.Add("Place", typeof(string));
+                dt.Columns.Add("Date", typeof(string));
+
+                DataRow dataRow = dt.NewRow();
+                object[] r = { lat, latDirection, lng, lngDirection, locationName, date };
+
+                for (int i = 0; i < Math.Min(r.Length, 7); i++)
+                {
+                    dataRow[i] = r[i];
+                }
+                dt.Rows.Add(dataRow);
+                dataGridView1.DataSource = dt;
+                dataGridView1.Visible = true;
+
+            }
+            else
+            {
+                label2.Visible = true;
+            }
+        }
+
+        public DataTable WorldCitiesToComboBox()
+        {
+            return WorldCitiesCSVLoader.LoadCSVToDataTable();
+        }
+
+        public async Task GetPlanetaryPositions(string geoId)
+        {
+            DateTime selectedDate = dateTimePicker1.Value; // Get the selected date as a DateTime object.
+            string formattedDate = selectedDate.ToString("dd/MM/yyyy"); // Format the date in the "yyyy-MM-dd" format.
+            string formattedTime = $"{comboBoxHours.Text}:{comboBoxMinutes.Text}:00";
+            string[] innerTextContent, innerTextContent1, innerTextContent2, innerTextContent3;
+            string unicodeString;
+            DataTable dt = new DataTable();
+            // Set the URL of the web page to scrape
+            string url = $"https://www.drikpanchang.com/planet/position/planetary-positions-sidereal.html?geoname-id={geoId}&date={formattedDate}&time={formattedTime}";
+
+            using (HttpClient client = new HttpClient())
+            {
+                client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0");
+
+                using (HttpResponseMessage response = await client.GetAsync(url))
+                {
+                    using (HttpContent content = response.Content)
+                    {
+                        string html = await Task.Run(() => content.ReadAsStringAsync());
+
+                        // Load the HTML string into an HtmlDocument object
+                        HtmlDocument htmlDoc = new HtmlDocument();
+                        htmlDoc.LoadHtml(html);
+
+                        dt.Columns.Add("Planet", typeof(string));
+                        dt.Columns.Add("Longitude", typeof(string));
+                        dt.Columns.Add("Nakshatra", typeof(string));
+                        dt.Columns.Add("Padam", typeof(string));
+                        dt.Columns.Add("Nakshatra Lord", typeof(string));
+                        dt.Columns.Add("Full Degree", typeof(string));
+                        // Find the HTML table and extract the data
+                        HtmlNodeCollection table = htmlDoc.DocumentNode.SelectNodes("//div[@class='dpPlanetCardContent dpRow dpFlex']");
+                        if (table != null)
+                        {
+                            foreach (HtmlNode row in table)
+                            {
+                                DataRow dataRow = dt.NewRow();
+
+                                if (row == table[0] || row == table[9] || row == table[10] || row == table[11])
+                                {
+                                    continue;
+                                }
+                                unicodeString = System.Net.WebUtility.HtmlDecode(row.InnerText);
+                                innerTextContent = StringExtensions.SplitString(unicodeString);
+                                innerTextContent1 = StringExtensions.SplitString2(innerTextContent[0].Replace(" 🔥", "C ").Replace(" ↺", "R "));
+                                innerTextContent2 = StringExtensions.SplitString3(innerTextContent[1]);
+                                innerTextContent3 = StringExtensions.SplitString4(innerTextContent2[2]);
+
+                                object[] r = { innerTextContent1[0], innerTextContent1[1], innerTextContent2[0], innerTextContent2[1], innerTextContent3[0], innerTextContent3[1] };
+
+                                for (int i = 0; i < Math.Min(r.Length, 7); i++)
+                                {
+                                    dataRow[i] = r[i];
+                                }
+                                dt.Rows.Add(dataRow);
+                                dataGridView3.DataSource = dt;
+                                if (row == table[13])
+                                    break;
+                            }
+
+                        }
+
+                    }
+                }
+
+
+                // Resize the master DataGridView columns to fit the newly loaded data.
+                dataGridView3.AutoResizeColumns();
+
+                // Configure the details DataGridView so that its columns automatically
+                // adjust their widths when the data changes.
+                dataGridView3.AutoSizeColumnsMode =
+                    DataGridViewAutoSizeColumnsMode.AllCells;
+                dataGridView3.AllowUserToAddRows = false;
+                dataGridView3.Visible = true;
+
+            }
+        }
+
+        private async Task<DataTable> GetSunriseSunSetV2(string geoId, string formattedDate)
+        {
+            DailyPanchang dailyPanchang = new DailyPanchang();
+            return await dailyPanchang.GetPanchang(geoId, formattedDate);
+        }
+
+
+        private async void comboBoxLocation_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            var changedVal = comboBoxLocation.SelectedValue;
+
+            // Access the default value using SelectedValue
+            string selectedName = comboBoxLocation.Text; // Get the selected value from the ValueMember column.
+            DataRow[] rows = WorldCities.Select($"City = '{selectedName}'"); // Filter the DataTable by the selected name.
+            if (rows.Length > 0)
+            {
+                GeoNameId = rows[0]["GeoNameId"].ToString(); // Get the value of the "GeoNameId" column for the first row (assuming there's only one matching row).
+
+            }
+            dataGridView2.DataSource = null;
+            dataGridView2.Rows.Clear();
+            //PanchangData = null;
+            //PanchangData = await GetSunriseSunSetV2(GeoNameId);
+            //dataGridView2.DataSource = PanchangData;
+            //dataGridView2.Visible = true;
+            //dataGridView2.DefaultCellStyle.ForeColor = Color.Blue;
+            //dataGridView2.DefaultCellStyle.BackColor = Color.Beige;
+            //dataGridView2.AutoResizeColumns();
+            //dataGridView2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
+            //dataGridView2.AllowUserToAddRows = false;
+            label2.Visible = false;
+        }
+
+        //TODO code is not in use
+
+        //private async Task GetSunriseSunSet()
+        //{
+        //    DataTable dt = new DataTable();
+        //    int retry = 0;
+        //    while (dataGridView1.RowCount == 0)
+        //    {
+        //        Thread.Sleep(1000);
+        //        if (retry == 10)
+        //            break;
+        //        retry++;
+        //    }
+        //    string selectedDate = dateTimePicker1.Text;
+        //    string? latitude = dataGridView1.Rows[0].Cells[0].Value.ToString();
+        //    string? longitude = dataGridView1.Rows[0].Cells[2].Value.ToString();
+
+        //    string url = $"https://api.sunrisesunset.io/json?lat={latitude}&lng={longitude}&date={selectedDate}";
+
+        //    using var client = new HttpClient();
+        //    var response = await client.GetAsync(url);
+        //    var responseBody = await response.Content.ReadAsStringAsync();
+        //    var sunDetails = JsonConvert.DeserializeObject<SunriseSunsetRoot>(responseBody);
+
+        //    dt.Columns.Add("Sunrise", typeof(string));
+        //    dt.Columns.Add("Sunset", typeof(string));
+        //    dt.Columns.Add("Day Length", typeof(string));
+        //    dt.Columns.Add("Night Length", typeof(string));
+
+        //    DataRow dataRow = dt.NewRow();
+        //    object[] r = { sunDetails.results.sunrise, sunDetails.results.sunset, sunDetails.results.day_length, "-" };
+
+        //    for (int i = 0; i < Math.Min(r.Length, 7); i++)
+        //    {
+        //        dataRow[i] = r[i];
+        //    }
+        //    dt.Rows.Add(dataRow);
+        //    // Resize the master DataGridView columns to fit the newly loaded data.
+        //    dataGridView2.AutoResizeColumns();
+
+        //    // Configure the details DataGridView so that its columns automatically
+        //    // adjust their widths when the data changes.
+        //    dataGridView2.AutoSizeColumnsMode =
+        //        DataGridViewAutoSizeColumnsMode.AllCells;
+        //    dataGridView2.AllowUserToAddRows = false;
+        //    dataGridView2.DataSource = dt;
+
+
+        //}
+
+
+        //public void SetDataGridViewDataSource(DataTable dataTable)
+        //{
+        //    dataGridView2.DataSource = dataTable;
+        //    // Resize the master DataGridView columns to fit the newly loaded data.
+        //    dataGridView2.AutoResizeColumns();
+
+        //    // Configure the details DataGridView so that its columns automatically
+        //    // adjust their widths when the data changes.
+        //    dataGridView2.AutoSizeColumnsMode =
+        //        DataGridViewAutoSizeColumnsMode.AllCells;
+        //    dataGridView2.AllowUserToAddRows = false;
+        //}
+
+
+        //private async Task<JObject> GetGocharaData()
+        //{
+        //    GocharaModel gocharaModel = GocharaRequestBuilder.GetGochara(dataGridView1);
+        //    using var httpClient = new HttpClient();
+        //    var endpoint = "http://stellarastrology.in/api/v2/transit";
+
+        //    string json = JsonConvert.SerializeObject(gocharaModel);
+        //    var httpContent = new StringContent(json, Encoding.UTF8, "application/json");
+        //    var w = httpContent.ReadAsStringAsync().Result;
+        //    var httpResponse = await httpClient.PostAsync(endpoint, httpContent);
+        //    var x = httpResponse.Content.ReadAsStringAsync();
+        //    JObject response = JObject.Parse(x.Result);
+        //    return response;
+        //    Console.WriteLine(x.ToString());
+        //}
+
+        //private async Task GetPlanetaryPositionsAsync()
+        //{
+        //    double latDegreesDecimal;
+        //    double lngDegreesDecimal;
+        //    int latDegrees, lngDegress;
+        //    int latMinutes, lngMinutes;
+        //    int latSeconds, lngSeconds;
+        //    int y, m, d;
+        //    string latdir, lngdir;
+        //    latDegreesDecimal = double.Parse(dataGridView1.Rows[0].Cells[0].Value.ToString());
+        //    latdir = dataGridView1.Rows[0].Cells[1].Value.ToString();
+        //    lngDegreesDecimal = double.Parse(dataGridView1.Rows[0].Cells[2].Value.ToString());
+        //    lngdir = dataGridView1.Rows[0].Cells[3].Value.ToString();
+
+        //    DegreesExtensions.ConvertDecimalToDMS(latDegreesDecimal, out latDegrees, out latMinutes, out latSeconds);
+        //    DegreesExtensions.ConvertDecimalToDMS(lngDegreesDecimal, out lngDegress, out lngMinutes, out lngSeconds);
+
+        //    dateTimePicker1.Text.ToYearMonthDayString(out y, out m, out d);
+        //    Ayanamsa ay = new Ayanamsa()
+        //    {
+        //        degrees = "",
+        //        minutes = "",
+        //        seconds = ""
+        //    };
+        //    Rootobject rootobject = new Rootobject()
+        //    {
+        //        userId = "",
+        //        birthDetails = new Birthdetails()
+        //        {
+        //            gender = "male",
+        //            birthTime = new Birthtime()
+        //            {
+        //                year = y,
+        //                month = m,
+        //                day = d,
+        //                hour = int.Parse(comboBoxHours.Text),
+        //                minutes = int.Parse(comboBoxMinutes.Text),
+        //                seconds = 0
+        //            },
+        //            settings = new Settings()
+        //            {
+        //                ayanamsaType = AyanamsaType.KPSTLA.ToString(),
+        //                ayanamsa = ay
+
+        //            },
+
+        //            birthPlace = new Birthplace()
+        //            {
+        //                city = txtLocationName.Text,
+        //                latitude = new Latitude()
+        //                {
+        //                    degrees = latDegrees,
+        //                    minutes = latMinutes,
+        //                    seconds = latSeconds,
+        //                    direction = latdir
+        //                },
+        //                longitude = new Longitude()
+        //                {
+        //                    degrees = lngDegress,
+        //                    minutes = lngMinutes,
+        //                    seconds = lngSeconds,
+        //                    direction = lngdir
+
+        //                },
+        //                timeZoneId = comboBoxTimezone.Text
+
+        //            }
+
+        //        }
+        //    };
+        //    using var httpClient = new HttpClient();
+        //    var endpoint = "http://stellarastrology.in/api/v1/horoscope";
+
+        //    string json = JsonConvert.SerializeObject(rootobject);
+        //    var httpContent = new StringContent(json, Encoding.UTF8, "application/json");
+        //    var w = httpContent.ReadAsStringAsync().Result;
+        //    var httpResponse = await httpClient.PostAsync(endpoint, httpContent);
+        //    var x = httpResponse.Content.ReadAsStringAsync();
+        //    Console.WriteLine(x.ToString());
+        //}
+
     }
 }
