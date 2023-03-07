@@ -12,7 +12,7 @@ namespace Jamakkol.Logic
     {
         public string SunVeedhi(DataGridView dataGridView)
         {
-            string searchValue = "Surya";
+            string searchValue = "Su";
             int desiredColumnIndex = 1; // index of the desired column (starting at 0)
 
             foreach (DataGridViewRow row in dataGridView.Rows)
@@ -22,12 +22,12 @@ namespace Jamakkol.Logic
                     string[] columnValue = row.Cells[desiredColumnIndex].Value.ToString().Split(' ');
                     switch (columnValue[1])
                     {
-                        case string s when s.Contains("Vibh") || s.Contains("Mith") || s.Contains("Kark") || s.Contains("Simh"):
-                            return "Mesh";
-                        case string s when s.Contains("Vris") || s.Contains("Dhan") || s.Contains("Kumb") || s.Contains("Maka"):
-                            return "Mitu";
-                        case string s when s.Contains("Mesh") || s.Contains("Meen") || s.Contains("Kany") || s.Contains("Tula"):
-                            return "Vibh";
+                        case string s when s.Contains("Ta") || s.Contains("Ge") || s.Contains("Ca") || s.Contains("Le"):
+                            return "Ar";
+                        case string s when s.Contains("Sc") || s.Contains("Sg") || s.Contains("Aq") || s.Contains("Cp"):
+                            return "Ge";
+                        case string s when s.Contains("Ar") || s.Contains("Pi") || s.Contains("Vi") || s.Contains("Li"):
+                            return "Ta";
                         default:
                             Console.WriteLine("Input string does not contain any two target words");
                             break;

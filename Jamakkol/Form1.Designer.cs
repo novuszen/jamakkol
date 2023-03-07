@@ -31,6 +31,7 @@
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             dataGridView1 = new DataGridView();
             panel1 = new Panel();
+            label11 = new Label();
             textBox12 = new TextBox();
             textBox11 = new TextBox();
             textBox10 = new TextBox();
@@ -64,7 +65,6 @@
             label1 = new Label();
             btnGetGeoCodes = new Button();
             dataGridView2 = new DataGridView();
-            label11 = new Label();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             panel1.SuspendLayout();
             panel2.SuspendLayout();
@@ -120,6 +120,17 @@
             panel1.Name = "panel1";
             panel1.Size = new Size(551, 415);
             panel1.TabIndex = 9;
+            // 
+            // label11
+            // 
+            label11.AutoSize = true;
+            label11.Font = new Font("Segoe UI", 72F, FontStyle.Bold, GraphicsUnit.Point);
+            label11.ForeColor = Color.Honeydew;
+            label11.Location = new Point(186, 140);
+            label11.Name = "label11";
+            label11.Size = new Size(167, 128);
+            label11.TabIndex = 12;
+            label11.Text = "ॐ";
             // 
             // textBox12
             // 
@@ -288,7 +299,7 @@
             // 
             label5.AutoSize = true;
             label5.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label5.Location = new Point(40, 404);
+            label5.Location = new Point(27, 405);
             label5.Name = "label5";
             label5.Size = new Size(51, 20);
             label5.TabIndex = 2;
@@ -299,7 +310,7 @@
             // 
             label4.AutoSize = true;
             label4.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label4.Location = new Point(40, 278);
+            label4.Location = new Point(27, 281);
             label4.Name = "label4";
             label4.Size = new Size(51, 20);
             label4.TabIndex = 1;
@@ -310,7 +321,7 @@
             // 
             label3.AutoSize = true;
             label3.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label3.Location = new Point(40, 88);
+            label3.Location = new Point(27, 92);
             label3.Name = "label3";
             label3.Size = new Size(51, 20);
             label3.TabIndex = 0;
@@ -394,6 +405,7 @@
             comboBoxMinutes.Name = "comboBoxMinutes";
             comboBoxMinutes.Size = new Size(51, 23);
             comboBoxMinutes.TabIndex = 24;
+            comboBoxMinutes.TextChanged += comboBoxMinutes_TextChanged;
             // 
             // label2
             // 
@@ -415,6 +427,7 @@
             comboBoxHours.Name = "comboBoxHours";
             comboBoxHours.Size = new Size(49, 23);
             comboBoxHours.TabIndex = 22;
+            comboBoxHours.TextChanged += comboBoxHours_TextChanged;
             // 
             // dateTimePicker1
             // 
@@ -423,6 +436,7 @@
             dateTimePicker1.Name = "dateTimePicker1";
             dateTimePicker1.Size = new Size(100, 23);
             dateTimePicker1.TabIndex = 21;
+            dateTimePicker1.ValueChanged += dateTimePicker1_ValueChanged;
             // 
             // label1
             // 
@@ -458,17 +472,6 @@
             dataGridView2.RowTemplate.Height = 25;
             dataGridView2.Size = new Size(616, 48);
             dataGridView2.TabIndex = 22;
-            // 
-            // label11
-            // 
-            label11.AutoSize = true;
-            label11.Font = new Font("Segoe UI", 72F, FontStyle.Bold, GraphicsUnit.Point);
-            label11.ForeColor = Color.Honeydew;
-            label11.Location = new Point(186, 140);
-            label11.Name = "label11";
-            label11.Size = new Size(167, 128);
-            label11.TabIndex = 12;
-            label11.Text = "ॐ";
             // 
             // Form1
             // 

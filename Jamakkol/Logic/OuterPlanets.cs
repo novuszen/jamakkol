@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Jamakkol.Logic
+﻿namespace Jamakkol.Logic
 {
     //Jama Graha calcuations
     public class OuterPlanets
