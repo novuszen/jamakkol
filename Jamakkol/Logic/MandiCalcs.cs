@@ -1,6 +1,5 @@
 ﻿using System.Data;
 using System.Globalization;
-using System.Windows.Forms;
 
 namespace Jamakkol.Logic
 {
@@ -61,7 +60,7 @@ namespace Jamakkol.Logic
 
         public string SunFullDegrees(DataGridView sdgv)
         {
-            string searchValue = "Surya";
+            string searchValue = "Su";
             int desiredColumnIndex = 5; // index of the desired column (starting at 0)
 
             foreach (DataGridViewRow row in sdgv.Rows)

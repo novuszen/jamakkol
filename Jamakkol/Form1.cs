@@ -155,6 +155,7 @@ namespace Jamakkol
 
         private void button1_Click(object sender, EventArgs e)
         {
+
             foreach (Control control in panel1.Controls)
             {
                 if (control is TextBox)
@@ -167,7 +168,24 @@ namespace Jamakkol
             SetAarudam();
             SetMandi();
             CalculateJamamGrah();
+            Thread.Sleep(500);
+            DataTable convertedDataGridView = new DataTable();
+            if (dataGridView3.RowCount > 0)
+            {
+                convertedDataGridView = Conversions.DataGridViewToDataTable(dataGridView3);
+                convertedDataGridView = InnerPlanets.ChangeSankritNameToEnglish(convertedDataGridView);
+            }
+            DataTable innerPlanets = InnerPlanets.SetInnerPlanets(dataGridView3);
+            foreach (DataRow row in innerPlanets.Rows)
+            {
+
+                int signNo = InnerPlanets.GetZodiacSignNumber(row[1].ToString());
+                AppendTextBoxValue(signNo, $"{row[0].ToString()} {row[2].ToString()}");
+
+            }
+            panel1.Visible = true;
             panel2.Visible = true;
+
         }
         private void CalculateJamamGrah()
         {
@@ -282,40 +300,40 @@ namespace Jamakkol
             string veedhi = veedhiCalcs.SunVeedhi(dataGridView);
             switch (veedhi)
             {
-                case "Mesh":
+                case "Ar":
                     AppendTextBoxValue(1, "Veedhi");
                     break;
-                case "Vibh":
+                case "Ta":
                     AppendTextBoxValue(2, "Veedhi");
                     break;
-                case "Mitu":
+                case "Ge":
                     AppendTextBoxValue(3, "Veedhi");
                     break;
-                case "Kark":
+                case "Ca":
                     AppendTextBoxValue(4, "Veedhi");
                     break;
-                case "Simh":
+                case "Le":
                     AppendTextBoxValue(5, "Veedhi");
                     break;
-                case "Kany":
+                case "Vi":
                     AppendTextBoxValue(6, "Veedhi");
                     break;
-                case "Tula":
+                case "Li":
                     AppendTextBoxValue(7, "Veedhi");
                     break;
-                case "Vris":
+                case "Sc":
                     AppendTextBoxValue(8, "Veedhi");
                     break;
-                case "Dhan":
+                case "Sg":
                     AppendTextBoxValue(9, "Veedhi");
                     break;
-                case "Maka":
+                case "Cp":
                     AppendTextBoxValue(10, "Veedhi");
                     break;
-                case "Kumb":
+                case "Aq":
                     AppendTextBoxValue(11, "Veedhi");
                     break;
-                case "Meen":
+                case "Pi":
                     AppendTextBoxValue(12, "Veedhi");
                     break;
                 default:
@@ -501,7 +519,7 @@ namespace Jamakkol
                         htmlDoc.LoadHtml(html);
 
                         dt.Columns.Add("Planet", typeof(string));
-                        dt.Columns.Add("Longitude", typeof(string));
+                        dt.Columns.Add("Sign", typeof(string));
                         dt.Columns.Add("Nakshatra", typeof(string));
                         dt.Columns.Add("Padam", typeof(string));
                         dt.Columns.Add("Nakshatra Lord", typeof(string));
@@ -532,6 +550,13 @@ namespace Jamakkol
                                 }
                                 dt.Rows.Add(dataRow);
                                 dataGridView3.DataSource = dt;
+                                DataTable convertedDataGridView = new DataTable();
+                                if (dataGridView3.RowCount > 0)
+                                {
+                                    convertedDataGridView = Conversions.DataGridViewToDataTable(dataGridView3);
+                                    convertedDataGridView = InnerPlanets.ChangeSankritNameToEnglish(convertedDataGridView);
+                                }
+                                dataGridView3.DataSource = convertedDataGridView;
                                 if (row == table[13])
                                     break;
                             }
@@ -564,8 +589,12 @@ namespace Jamakkol
 
         private async void comboBoxLocation_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var changedVal = comboBoxLocation.SelectedValue;
-
+            panel1.Visible = false;
+            panel2.Visible = false;
+            dataGridView1.Visible = false;
+            dataGridView2.Visible = false;
+            dataGridView3.Visible = false;
+            button1.Enabled = false;
             // Access the default value using SelectedValue
             string selectedName = comboBoxLocation.Text; // Get the selected value from the ValueMember column.
             DataRow[] rows = WorldCities.Select($"City = '{selectedName}'"); // Filter the DataTable by the selected name.
@@ -576,16 +605,40 @@ namespace Jamakkol
             }
             dataGridView2.DataSource = null;
             dataGridView2.Rows.Clear();
-            //PanchangData = null;
-            //PanchangData = await GetSunriseSunSetV2(GeoNameId);
-            //dataGridView2.DataSource = PanchangData;
-            //dataGridView2.Visible = true;
-            //dataGridView2.DefaultCellStyle.ForeColor = Color.Blue;
-            //dataGridView2.DefaultCellStyle.BackColor = Color.Beige;
-            //dataGridView2.AutoResizeColumns();
-            //dataGridView2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
-            //dataGridView2.AllowUserToAddRows = false;
             label2.Visible = false;
+        }
+
+        private void dateTimePicker1_ValueChanged(object sender, EventArgs e)
+        {
+            panel1.Visible = false;
+            panel2.Visible = false;
+            dataGridView1.Visible = false;
+            dataGridView2.Visible = false;
+            dataGridView3.Visible = false;
+            button1.Enabled = false;
+
+        }
+
+        private void comboBoxHours_TextChanged(object sender, EventArgs e)
+        {
+            panel1.Visible = false;
+            panel2.Visible = false;
+            dataGridView1.Visible = false;
+            dataGridView2.Visible = false;
+            dataGridView3.Visible = false;
+            button1.Enabled = false;
+
+        }
+
+        private void comboBoxMinutes_TextChanged(object sender, EventArgs e)
+        {
+            panel1.Visible = false;
+            panel2.Visible = false;
+            dataGridView1.Visible = false;
+            dataGridView2.Visible = false;
+            dataGridView3.Visible = false;
+            button1.Enabled = false;
+
         }
 
         //TODO code is not in use
