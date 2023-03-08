@@ -405,7 +405,7 @@
             comboBoxMinutes.Name = "comboBoxMinutes";
             comboBoxMinutes.Size = new Size(51, 23);
             comboBoxMinutes.TabIndex = 24;
-            comboBoxMinutes.TextChanged += comboBoxMinutes_TextChanged;
+            comboBoxMinutes.SelectedIndexChanged += comboBoxMinutes_SelectedIndexChanged_1;
             // 
             // label2
             // 
@@ -427,7 +427,7 @@
             comboBoxHours.Name = "comboBoxHours";
             comboBoxHours.Size = new Size(49, 23);
             comboBoxHours.TabIndex = 22;
-            comboBoxHours.TextChanged += comboBoxHours_TextChanged;
+            comboBoxHours.SelectedIndexChanged += comboBoxHours_SelectedIndexChanged_1;
             // 
             // dateTimePicker1
             // 

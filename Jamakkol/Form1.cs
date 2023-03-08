@@ -185,7 +185,6 @@ namespace Jamakkol
             }
             panel1.Visible = true;
             panel2.Visible = true;
-
         }
         private void CalculateJamamGrah()
         {
@@ -619,7 +618,7 @@ namespace Jamakkol
 
         }
 
-        private void comboBoxHours_TextChanged(object sender, EventArgs e)
+        private void comboBoxHours_SelectedIndexChanged_1(object sender, EventArgs e)
         {
             panel1.Visible = false;
             panel2.Visible = false;
@@ -627,10 +626,9 @@ namespace Jamakkol
             dataGridView2.Visible = false;
             dataGridView3.Visible = false;
             button1.Enabled = false;
-
         }
 
-        private void comboBoxMinutes_TextChanged(object sender, EventArgs e)
+        private void comboBoxMinutes_SelectedIndexChanged_1(object sender, EventArgs e)
         {
             panel1.Visible = false;
             panel2.Visible = false;
@@ -638,7 +636,6 @@ namespace Jamakkol
             dataGridView2.Visible = false;
             dataGridView3.Visible = false;
             button1.Enabled = false;
-
         }
 
         //TODO code is not in use
