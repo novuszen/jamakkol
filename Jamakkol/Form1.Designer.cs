@@ -55,8 +55,8 @@
             label3 = new Label();
             dataGridView3 = new DataGridView();
             panel3 = new Panel();
+            txtLocation = new TextBox();
             button1 = new Button();
-            comboBoxLocation = new ComboBox();
             label13 = new Label();
             comboBoxMinutes = new ComboBox();
             label2 = new Label();
@@ -348,8 +348,8 @@
             // panel3
             // 
             panel3.BackColor = Color.Linen;
+            panel3.Controls.Add(txtLocation);
             panel3.Controls.Add(button1);
-            panel3.Controls.Add(comboBoxLocation);
             panel3.Controls.Add(label13);
             panel3.Controls.Add(comboBoxMinutes);
             panel3.Controls.Add(label2);
@@ -362,26 +362,25 @@
             panel3.Size = new Size(761, 108);
             panel3.TabIndex = 20;
             // 
+            // txtLocation
+            // 
+            txtLocation.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            txtLocation.AutoCompleteSource = AutoCompleteSource.CustomSource;
+            txtLocation.Location = new Point(61, 59);
+            txtLocation.Name = "txtLocation";
+            txtLocation.Size = new Size(382, 23);
+            txtLocation.TabIndex = 28;
+            txtLocation.TextChanged += txtLocation_TextChanged;
+            // 
             // button1
             // 
-            button1.Location = new Point(515, 17);
+            button1.Location = new Point(651, 17);
             button1.Name = "button1";
             button1.Size = new Size(89, 62);
             button1.TabIndex = 27;
             button1.Text = "Step 2: Jamakkol";
             button1.UseVisualStyleBackColor = true;
             button1.Click += button1_Click;
-            // 
-            // comboBoxLocation
-            // 
-            comboBoxLocation.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
-            comboBoxLocation.AutoCompleteSource = AutoCompleteSource.CustomSource;
-            comboBoxLocation.FormattingEnabled = true;
-            comboBoxLocation.Location = new Point(70, 58);
-            comboBoxLocation.Name = "comboBoxLocation";
-            comboBoxLocation.Size = new Size(278, 23);
-            comboBoxLocation.TabIndex = 26;
-            comboBoxLocation.SelectedIndexChanged += comboBoxLocation_SelectedIndexChanged;
             // 
             // label13
             // 
@@ -409,7 +408,7 @@
             // 
             label2.AutoSize = true;
             label2.ForeColor = Color.Red;
-            label2.Location = new Point(126, 87);
+            label2.Location = new Point(58, 86);
             label2.Name = "label2";
             label2.Size = new Size(366, 15);
             label2.TabIndex = 23;
@@ -448,7 +447,7 @@
             // 
             // btnGetGeoCodes
             // 
-            btnGetGeoCodes.Location = new Point(392, 17);
+            btnGetGeoCodes.Location = new Point(548, 17);
             btnGetGeoCodes.Name = "btnGetGeoCodes";
             btnGetGeoCodes.Size = new Size(100, 62);
             btnGetGeoCodes.TabIndex = 19;
@@ -502,7 +501,6 @@
         private TextBox textBox12;
         private DataGridView dataGridView3;
         private Panel panel3;
-        private ComboBox comboBoxLocation;
         private Label label13;
         private ComboBox comboBoxMinutes;
         private Label label2;
@@ -534,5 +532,6 @@
         public TextBox textBox6;
         public TextBox textBox5;
         private Label label11;
+        private TextBox txtLocation;
     }
 }

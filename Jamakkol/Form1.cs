@@ -2,10 +2,10 @@
 using Jamakkol.DrikPanchang;
 using Jamakkol.Extensions;
 using Jamakkol.Logic;
+using Microsoft.VisualBasic.FileIO;
 using Newtonsoft.Json;
 using System.Data;
 using System.Globalization;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 using HtmlDocument = HtmlAgilityPack.HtmlDocument;
 
 namespace Jamakkol
@@ -126,12 +126,10 @@ namespace Jamakkol
             // Scale the Form's controls to match the screen DPI
             float dpi = Graphics.FromHwnd(this.Handle).DpiX;
             this.Scale(new SizeF(dpi / 96, dpi / 96));
-            //DataTable dt = WorldCitiesToComboBox();
+
             WorldCities = WorldCitiesToComboBox();
-            comboBoxLocation.DataSource = WorldCities;
-            comboBoxLocation.DisplayMember = "City";
-            comboBoxLocation.ValueMember = "City";
-            comboBoxLocation.SelectedValue = "Canberra";
+            LoadLocations();
+
             btnGetGeoCodes.Click += new EventHandler(btnGetGeoCodes_Click_1);
             btnGetGeoCodes.Click += new EventHandler(btnGetGeoCodes_Click);
             dataGridView1.DefaultCellStyle.ForeColor = Color.Blue;
@@ -140,6 +138,7 @@ namespace Jamakkol
             dataGridView2.DefaultCellStyle.BackColor = Color.Beige;
             dataGridView3.DefaultCellStyle.ForeColor = Color.Blue;
             dataGridView3.DefaultCellStyle.BackColor = Color.Beige;
+            txtLocation.Text = "Canberra, Australian Capital Territory, Australia";
         }
         private void btnGetGeoCodes_Click_1(object sender, EventArgs e)
         {
@@ -156,6 +155,17 @@ namespace Jamakkol
 
         private void button1_Click(object sender, EventArgs e)
         {
+            // Loop through all the controls inside the panel
+            foreach (Control control in panel1.Controls)
+            {
+                // Check if the control is a TextBox
+                if (control is TextBox textBox)
+                {
+                    // Set the background color of the textbox to white
+                    textBox.BackColor = Color.White;
+                    textBox.ForeColor = Color.Black;
+                }
+            }
             DateTime formatedCurrentDate = TimeExtensions.FormatDate(dateTimePicker1.Value.Date, SelectedHour, SelectedMinutes);
             string? sunset = dataGridView2.Rows[dataGridView1.CurrentRow.Index].Cells["Sunset"].Value.ToString();
             string? sunrise = dataGridView2.Rows[dataGridView1.CurrentRow.Index].Cells["Sunrise"].Value.ToString();
@@ -180,11 +190,12 @@ namespace Jamakkol
                     textbox.Text = string.Empty;
                 }
             }
-            GetSunVeedhi(dataGridView3);
-            SetAarudam();
+            int veedhiSignNo = GetSunVeedhi(dataGridView3);
+            int aarudamSignNo = SetAarudam();
             SetMandi();
             CalculateJamamGrah();
-            CalculateUdayamLagna(isDayTime);
+            int udayamSignNo = CalculateUdayamLagna(isDayTime);
+            CalculateKavippu(aarudamSignNo, veedhiSignNo, udayamSignNo);
             Thread.Sleep(500);
             DataTable convertedDataGridView = new DataTable();
             if (dataGridView3.RowCount > 0)
@@ -200,10 +211,56 @@ namespace Jamakkol
                 AppendTextBoxValue(signNo, $"{row[0].ToString()} {row[2].ToString()}");
 
             }
+            ChangeTextBoxColor();
+
             panel1.Visible = true;
             panel2.Visible = true;
         }
-        private void CalculateUdayamLagna(bool isDaytime)
+
+        private void ChangeTextBoxColor()
+        {
+            foreach (Control control in panel1.Controls)
+            {
+                // Check if the control is a TextBox
+                if (control is TextBox textBox)
+                {
+                    // Check if the textbox contains the search text
+                    if (textBox.Text.Contains("Veedhi"))
+                    {
+                        // Set the background color of the matching textbox to yellow
+                        textBox.BackColor = Color.Orange;
+                    }
+                    // Check if the textbox contains the search text
+                    if (textBox.Text.Contains("Udayam"))
+                    {
+                        // Set the background color of the matching textbox to yellow
+                        textBox.BackColor = Color.Yellow;
+                    }
+                    // Check if the textbox contains the search text
+                    if (textBox.Text.Contains("Kavippu"))
+                    {
+                        // Set the background color of the matching textbox to yellow
+                        textBox.BackColor = Color.Red;
+                        textBox.ForeColor = Color.White;
+                    }
+                    // Check if the textbox contains the search text
+                    if (textBox.Text.Contains("Aarudam"))
+                    {
+                        // Set the background color of the matching textbox to yellow
+                        textBox.BackColor = Color.PeachPuff;
+                    }
+                }
+            }
+        }
+
+        private void CalculateKavippu(int aarudam, int veedhi, int udayam)
+        {
+            int kavippuSign = KavippuCalcs.GetKavippuSign(aarudam, veedhi, udayam);
+            AppendTextBoxValue(kavippuSign, "Kavippu");
+
+
+        }
+        private int CalculateUdayamLagna(bool isDaytime)
         {
             int zodiac;
             double degrees;
@@ -222,6 +279,7 @@ namespace Jamakkol
             DegreesExtensions.ConvertDecimalToDMS(degrees, out hour, out min, out sec);
 
             AppendTextBoxValue(zodiac, $"Udayam \n{hour % 30}° {min}' {sec}''");
+            return zodiac;
 
         }
         private void CalculateJamamGrah()
@@ -317,7 +375,7 @@ namespace Jamakkol
         }
 
 
-        private void GetSunVeedhi(DataGridView dataGridView)
+        private int GetSunVeedhi(DataGridView dataGridView)
         {
             VeedhiCalcs veedhiCalcs = new VeedhiCalcs();
             string veedhi = veedhiCalcs.SunVeedhi(dataGridView);
@@ -325,42 +383,42 @@ namespace Jamakkol
             {
                 case "Ar":
                     AppendTextBoxValue(1, "Veedhi");
-                    break;
+                    return 1;
                 case "Ta":
                     AppendTextBoxValue(2, "Veedhi");
-                    break;
+                    return 2;
                 case "Ge":
                     AppendTextBoxValue(3, "Veedhi");
-                    break;
+                    return 3;
                 case "Ca":
                     AppendTextBoxValue(4, "Veedhi");
-                    break;
+                    return 4;
                 case "Le":
                     AppendTextBoxValue(5, "Veedhi");
-                    break;
+                    return 5;
                 case "Vi":
                     AppendTextBoxValue(6, "Veedhi");
-                    break;
+                    return 6;
                 case "Li":
                     AppendTextBoxValue(7, "Veedhi");
-                    break;
+                    return 7;
                 case "Sc":
                     AppendTextBoxValue(8, "Veedhi");
-                    break;
+                    return 8;
                 case "Sg":
                     AppendTextBoxValue(9, "Veedhi");
-                    break;
+                    return 9;
                 case "Cp":
                     AppendTextBoxValue(10, "Veedhi");
-                    break;
+                    return 10;
                 case "Aq":
                     AppendTextBoxValue(11, "Veedhi");
-                    break;
+                    return 11;
                 case "Pi":
                     AppendTextBoxValue(12, "Veedhi");
-                    break;
+                    return 12;
                 default:
-                    MessageBox.Show($"{veedhi} is unknown check spelling");
+                    return 0;
                     break;
             }
         }
@@ -380,10 +438,10 @@ namespace Jamakkol
             dataGridView2.AllowUserToAddRows = false;
 
             PanchangData = null;
-            if (!string.IsNullOrEmpty(comboBoxLocation.Text))
+            if (!string.IsNullOrEmpty(txtLocation.Text))
             {
                 GetLatLan();
-                Task t = GetPlanetaryPositions(geoNameId);
+                Task t = GetPlanetaryPositions(GeoNameId);
                 await t;
                 dataGridView1.Visible = true;
                 dataGridView2.Visible = true;
@@ -397,11 +455,12 @@ namespace Jamakkol
 
         }
 
-        public void SetAarudam()
+        public int SetAarudam()
         {
             AarudamCalcs aarudamCalcs = new AarudamCalcs();
             int sign = aarudamCalcs.AarudaCalculate(int.Parse(SelectedMinutes));
             AppendTextBoxValue(sign, "Aarudam");
+            return sign;
         }
 
         public void SetMandi()
@@ -467,7 +526,7 @@ namespace Jamakkol
             string lat = string.Empty;
             string lng = string.Empty;
             DataTable dt = new DataTable();
-            string locationName = comboBoxLocation.Text;
+            string locationName = txtLocation.Text;
             string date = dateTimePicker1.Value.Date.ToString("dd/MM/yyyy") + " " + comboBoxHours.SelectedItem + ":" + comboBoxMinutes.SelectedItem + ":" + "00";
             using var client = new HttpClient();
             var response = await Task.Run(() => client.GetAsync($"https://geocode.maps.co/search?q={locationName}"));
@@ -605,30 +664,10 @@ namespace Jamakkol
 
         private async Task<DataTable> GetSunriseSunSetV2(string geoId, string formattedDate)
         {
+            GetGeoNameId(txtLocation.Text);
+            geoId = GeoNameId;
             DailyPanchang dailyPanchang = new DailyPanchang();
             return await dailyPanchang.GetPanchang(geoId, formattedDate);
-        }
-
-
-        private async void comboBoxLocation_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            panel1.Visible = false;
-            panel2.Visible = false;
-            dataGridView1.Visible = false;
-            dataGridView2.Visible = false;
-            dataGridView3.Visible = false;
-            button1.Enabled = false;
-            // Access the default value using SelectedValue
-            string selectedName = comboBoxLocation.Text; // Get the selected value from the ValueMember column.
-            DataRow[] rows = WorldCities.Select($"City = '{selectedName}'"); // Filter the DataTable by the selected name.
-            if (rows.Length > 0)
-            {
-                GeoNameId = rows[0]["GeoNameId"].ToString(); // Get the value of the "GeoNameId" column for the first row (assuming there's only one matching row).
-
-            }
-            dataGridView2.DataSource = null;
-            dataGridView2.Rows.Clear();
-            label2.Visible = false;
         }
 
         private void dateTimePicker1_ValueChanged(object sender, EventArgs e)
@@ -660,6 +699,98 @@ namespace Jamakkol
             dataGridView2.Visible = false;
             dataGridView3.Visible = false;
             button1.Enabled = false;
+        }
+       
+        private void LoadLocations()
+        {
+            string csvFileName = "AstroSource\\world-cities.csv";
+
+            // Get the path of the directory containing the executable file
+            string exeDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location);
+
+            // Get the path of the CSV file in the executable directory
+            string csvFilePath = Path.Combine(exeDirectory, csvFileName);
+            // Read the data from the CSV file
+            using (TextFieldParser parser = new TextFieldParser(csvFilePath))
+            {
+                parser.TextFieldType = FieldType.Delimited;
+                parser.SetDelimiters(",");
+                // Skip the first row
+                //parser.ReadLine();
+                AutoCompleteStringCollection MyCollection = new AutoCompleteStringCollection();
+
+                while (!parser.EndOfData)
+                {
+
+                    string[] fields = parser.ReadFields();
+
+                    // Extract the required columns
+                    string city = fields[0];
+                    string country = fields[1];
+                    string subCountry = fields[2];
+
+                    // Combine the columns into a single string
+                    string comboItem = $"{city.Trim()}, {subCountry.Trim()}, {country.Trim()}";
+
+
+                    MyCollection.Add($"{comboItem}");
+
+
+                }
+                txtLocation.AutoCompleteCustomSource = MyCollection;
+            }
+        }
+
+        private void txtLocation_TextChanged(object sender, EventArgs e)
+        {
+            panel1.Visible = false;
+            panel2.Visible = false;
+            dataGridView1.Visible = false;
+            dataGridView2.Visible = false;
+            dataGridView3.Visible = false;
+            button1.Enabled = false;
+            // Access the default value using SelectedValue
+
+            dataGridView2.DataSource = null;
+            dataGridView2.Rows.Clear();
+            label2.Visible = false;
+        }
+
+
+        private void GetGeoNameId(string location)
+        {
+
+            string[] selectedCity = txtLocation.Text.Split(','); // Get the selected value from the ValueMember column.
+            DataRow[] rows = WorldCities.Select($"City = '{selectedCity[0].Trim()}' AND SubCountry = '{selectedCity[1].Trim()}' AND Country = '{selectedCity[2].Trim()}'"); // Filter the DataTable by the selected name.
+            if (rows.Length > 0)
+            {
+                GeoNameId = rows[0]["GeoNameId"].ToString(); // Get the value of the "GeoNameId" column for the first row (assuming there's only one matching row).
+
+            }
+            //string? geoNameId;
+            //string[] geolocation = location.Split(',');
+            //string city = geolocation[0].Trim();
+            //string subCountry = geolocation[1].Trim();
+            //string country = geolocation[2].Trim();
+            //string ConString = ConfigurationManager.ConnectionStrings["ConString"].ConnectionString;
+
+            //using (SqlConnection con = new SqlConnection(ConString))
+            //{
+            //    SqlCommand cmd = new SqlCommand($"SELECT GeoNameId FROM [dbo].[WorldCities] Where City='{city}' " +
+            //        $"AND SubCountry = '{subCountry}' " +
+            //        $"AND Country = '{country}'", con);
+            //    con.Open();
+            //    SqlDataReader reader = cmd.ExecuteReader();
+            //    AutoCompleteStringCollection MyCollection = new AutoCompleteStringCollection();
+            //    while (reader.Read())
+            //    {
+            //        MyCollection.Add(reader.GetString(0).Trim());
+            //    }
+            //    geoNameId = MyCollection[0].ToString();
+            //    con.Close();
+
+            //}
+            //return geoNameId;
         }
 
         //TODO code is not in use
