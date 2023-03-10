@@ -4,6 +4,7 @@ using Jamakkol.Extensions;
 using Jamakkol.Logic;
 using Newtonsoft.Json;
 using System.Data;
+using System.Globalization;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 using HtmlDocument = HtmlAgilityPack.HtmlDocument;
 
@@ -155,6 +156,21 @@ namespace Jamakkol
 
         private void button1_Click(object sender, EventArgs e)
         {
+            DateTime formatedCurrentDate = TimeExtensions.FormatDate(dateTimePicker1.Value.Date, SelectedHour, SelectedMinutes);
+            string? sunset = dataGridView2.Rows[dataGridView1.CurrentRow.Index].Cells["Sunset"].Value.ToString();
+            string? sunrise = dataGridView2.Rows[dataGridView1.CurrentRow.Index].Cells["Sunrise"].Value.ToString();
+
+            DateTime sunriseTime = DateTime.ParseExact(sunrise, "hh:mm tt", CultureInfo.InvariantCulture);
+            DateTime sunsetTime = DateTime.ParseExact(sunset, "hh:mm tt", CultureInfo.InvariantCulture);
+            //string sunset24Hour = sunsetTime.ToString("HH:mm");
+            //string sunrise24Hour = sunriseTime.ToString("HH:mm");
+            int sunsetHour = sunsetTime.Hour;
+            int sunsetMinute = sunsetTime.Minute;
+            int sunriseHour = sunriseTime.Hour;
+            int sunriseMinute = sunriseTime.Minute;
+            sunriseTime = TimeExtensions.FormatDate(dateTimePicker1.Value.Date, sunriseHour, sunriseMinute);
+            sunsetTime = TimeExtensions.FormatDate(dateTimePicker1.Value.Date, sunsetHour, sunsetMinute);
+            isDayTime = TimeExtensions.IsDaytime(formatedCurrentDate, sunriseTime, sunsetTime);
 
             foreach (Control control in panel1.Controls)
             {
@@ -168,6 +184,7 @@ namespace Jamakkol
             SetAarudam();
             SetMandi();
             CalculateJamamGrah();
+            CalculateUdayamLagna(isDayTime);
             Thread.Sleep(500);
             DataTable convertedDataGridView = new DataTable();
             if (dataGridView3.RowCount > 0)
@@ -186,26 +203,33 @@ namespace Jamakkol
             panel1.Visible = true;
             panel2.Visible = true;
         }
+        private void CalculateUdayamLagna(bool isDaytime)
+        {
+            int zodiac;
+            double degrees;
+            int hour, min, sec;
+            DataTable timeOfAnalysis = new DataTable();
+            DataTable sunrisesunsetDetails = new DataTable();
+            DataTable trasitPlanets = new DataTable();
+            timeOfAnalysis = Conversions.DataGridViewToDataTable(dataGridView1); //Date and time of anyalsis - 'Date' columns
+            sunrisesunsetDetails = Conversions.DataGridViewToDataTable(dataGridView2); // sunrise, sunset, day length, night length
+            trasitPlanets = Conversions.DataGridViewToDataTable(dataGridView3); // tranist sun degrees
+
+            UdayamCalcs.GetUdayamZodiaAndDegrees(timeOfAnalysis, sunrisesunsetDetails, trasitPlanets, isDayTime, out zodiac, out degrees);
+
+
+
+            DegreesExtensions.ConvertDecimalToDMS(degrees, out hour, out min, out sec);
+
+            AppendTextBoxValue(zodiac, $"Udayam \n{hour % 30}° {min}' {sec}''");
+
+        }
         private void CalculateJamamGrah()
         {
             string weekday = SelectedDate.ToString("dddd");
             OuterPlanets jamaGraha = new OuterPlanets();
             List<string> order = jamaGraha.getJamaGraha(weekday, SelectedHour + ":" + SelectedMinutes, isDayTime);
 
-            //// Define an array of labels in the order you want to set their text
-            //System.Windows.Forms.Label[] labels = { label3, label4, label5, label6, label7, label8, label9, label10 };
-            //int orderIndex = 2;
-            //// Loop through the labels and set their text based on the order array
-            //for (int i = 0; i < labels.Length; i++)
-            //{
-
-            //    // Get the index of the order array based on the label's position
-            //    //int orderIndex = (i + int.Parse(order[1]) - 3) % order.Count;
-
-            //    // Set the label's text to the corresponding value from the order array
-            //    labels[i].Text = order[orderIndex];
-            //    orderIndex++;
-            //}
             switch (order[1])
             {
                 case "12":
@@ -389,7 +413,7 @@ namespace Jamakkol
             mandiCalcs.GetMandi(dataGridView1, dataGridView2, dataGridView3, out zoidac, out degrees, out isDayTime);
             DegreesExtensions.ConvertDecimalToDMS(degrees, out hour, out min, out sec);
 
-            AppendTextBoxValue(zoidac, $"Mandi \n{hour}° {min}' {sec}''");
+            AppendTextBoxValue(zoidac, $"Mandi \n{hour % 30}° {min}' {sec}''");
         }
 
         public void AppendTextBoxValue(int sign, string value)
