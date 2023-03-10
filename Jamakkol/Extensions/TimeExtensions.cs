@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Jamakkol.Extensions
 {
@@ -82,5 +83,31 @@ namespace Jamakkol.Extensions
             DateTime sunrise2 = new DateTime(date.Year, date.Month, date.Day, (int)sunriseHour, (int)sunriseMinute, 0, DateTimeKind.Utc);
             return sunrise2.ToLocalTime();
         }
+
+        public static bool IsDaytime(DateTime currentTime, DateTime sunrise, DateTime sunset)
+        {
+            if (currentTime >= sunrise && currentTime < sunset)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        public static DateTime FormatDate(DateTime currentDate, string hour, string minute)
+        {
+            int h = int.Parse(hour);
+            int m = int.Parse(minute);
+            return new DateTime(currentDate.Year, currentDate.Month, currentDate.Day, h, m, 0);
+
+        }
+        public static DateTime FormatDate(DateTime currentDate, int hour, int minute)
+        {
+            return new DateTime(currentDate.Year, currentDate.Month, currentDate.Day, hour, minute, 0);
+
+        }
+
     }
 }
