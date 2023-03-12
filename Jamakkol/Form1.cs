@@ -155,6 +155,7 @@ namespace Jamakkol
 
         private void button1_Click(object sender, EventArgs e)
         {
+            dataGridView4.DataSource = null;
             // Loop through all the controls inside the panel
             foreach (Control control in panel1.Controls)
             {
@@ -211,10 +212,20 @@ namespace Jamakkol
                 AppendTextBoxValue(signNo, $"{row[0].ToString()} {row[2].ToString()}");
 
             }
+            string udayamSingTextBoxContains = string.Empty;
+            foreach (Control control in panel1.Controls)
+            {
+                if (control is TextBox && control.Name == "textBox" + udayamSignNo)
+                {
+                    udayamSingTextBoxContains = control.Text;
+                    break;
+                }
+            }
             ChangeTextBoxColor();
-
+            dataGridView4.DataSource = RasiBalaCalcs.ShiroPrustoUbhayodaya(udayamSignNo, udayamSingTextBoxContains);
             panel1.Visible = true;
             panel2.Visible = true;
+            dataGridView4.Visible = true;
         }
 
         private void ChangeTextBoxColor()
@@ -677,6 +688,7 @@ namespace Jamakkol
             dataGridView1.Visible = false;
             dataGridView2.Visible = false;
             dataGridView3.Visible = false;
+            dataGridView4.Visible = false;
             button1.Enabled = false;
 
         }
@@ -688,6 +700,7 @@ namespace Jamakkol
             dataGridView1.Visible = false;
             dataGridView2.Visible = false;
             dataGridView3.Visible = false;
+            dataGridView4.Visible = false;
             button1.Enabled = false;
         }
 
@@ -698,9 +711,10 @@ namespace Jamakkol
             dataGridView1.Visible = false;
             dataGridView2.Visible = false;
             dataGridView3.Visible = false;
+            dataGridView4.Visible = false;
             button1.Enabled = false;
         }
-       
+
         private void LoadLocations()
         {
             string csvFileName = "AstroSource\\world-cities.csv";
@@ -748,6 +762,7 @@ namespace Jamakkol
             dataGridView1.Visible = false;
             dataGridView2.Visible = false;
             dataGridView3.Visible = false;
+            dataGridView4.Visible = false;
             button1.Enabled = false;
             // Access the default value using SelectedValue
 
