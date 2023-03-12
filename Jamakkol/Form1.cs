@@ -213,6 +213,7 @@ namespace Jamakkol
 
             }
             string udayamSingTextBoxContains = string.Empty;
+            string aarudamSingTextBoxContains = string.Empty;
             foreach (Control control in panel1.Controls)
             {
                 if (control is TextBox && control.Name == "textBox" + udayamSignNo)
@@ -221,8 +222,21 @@ namespace Jamakkol
                     break;
                 }
             }
+            DataTable shubhashubaTable = new DataTable();
+            foreach (Control control in panel1.Controls)
+            {
+                if (control is TextBox && control.Name == "textBox" + aarudamSignNo)
+                {
+                    aarudamSingTextBoxContains = control.Text;
+                    break;
+                }
+            }
             ChangeTextBoxColor();
             dataGridView4.DataSource = RasiBalaCalcs.ShiroPrustoUbhayodaya(udayamSignNo, udayamSingTextBoxContains);
+            shubhashubaTable = SubhaAsubhaAarudam.SubhaAshubhaAarudam(udayamSignNo, aarudamSignNo, udayamSingTextBoxContains, aarudamSingTextBoxContains);
+            DataTable existingDataTable = (DataTable)dataGridView4.DataSource;
+            existingDataTable.ImportRow(shubhashubaTable.Rows[0]);
+            dataGridView4.DataSource = existingDataTable;
             panel1.Visible = true;
             panel2.Visible = true;
             dataGridView4.Visible = true;
