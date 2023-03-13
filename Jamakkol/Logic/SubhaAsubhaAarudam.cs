@@ -68,7 +68,7 @@ namespace Jamakkol.Logic
                 dt.Rows.Add("Ashuba Udayam & Ahub Aarudam", "Failure", "Not a favourable result");
             } else
             {
-                dt.Rows.Add("Shuba or Ashuba Udayam & Aarudam", "N/A", "Not applicable");
+                dt.Rows.Add("Shuba or Ashuba Udayam & Aarudam", "N/A", "Not applicable, planets exists with udayam or aarudam");
             }
             return dt;
         }

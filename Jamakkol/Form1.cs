@@ -6,6 +6,7 @@ using Microsoft.VisualBasic.FileIO;
 using Newtonsoft.Json;
 using System.Data;
 using System.Globalization;
+using System.Windows.Forms;
 using HtmlDocument = HtmlAgilityPack.HtmlDocument;
 
 namespace Jamakkol
@@ -223,6 +224,7 @@ namespace Jamakkol
                 }
             }
             DataTable shubhashubaTable = new DataTable();
+            DataTable watchTimePredictionTable = new DataTable();
             foreach (Control control in panel1.Controls)
             {
                 if (control is TextBox && control.Name == "textBox" + aarudamSignNo)
@@ -234,11 +236,17 @@ namespace Jamakkol
             ChangeTextBoxColor();
             dataGridView4.DataSource = RasiBalaCalcs.ShiroPrustoUbhayodaya(udayamSignNo, udayamSingTextBoxContains);
             shubhashubaTable = SubhaAsubhaAarudam.SubhaAshubhaAarudam(udayamSignNo, aarudamSignNo, udayamSingTextBoxContains, aarudamSingTextBoxContains);
+            watchTimePredictionTable = WatchTimePredictionCalcs.WatchTimePredication(TimeExtensions.HHTohh(comboBoxHours.Text), int.Parse(comboBoxMinutes.Text), udayamSignNo, aarudamSignNo);
+
             DataTable existingDataTable = (DataTable)dataGridView4.DataSource;
             existingDataTable.ImportRow(shubhashubaTable.Rows[0]);
+            existingDataTable.ImportRow(watchTimePredictionTable.Rows[0]);
             dataGridView4.DataSource = existingDataTable;
+            dataGridView4.ClearSelection();
             panel1.Visible = true;
             panel2.Visible = true;
+            dataGridView4.DefaultCellStyle.ForeColor = Color.Blue;
+            dataGridView4.DefaultCellStyle.BackColor = Color.Beige;
             dataGridView4.Visible = true;
         }
 
@@ -455,6 +463,7 @@ namespace Jamakkol
             PanchangData = null;
             PanchangData = await GetSunriseSunSetV2(GeoNameId, formattedDate);
             dataGridView2.DataSource = PanchangData;
+            dataGridView2.ClearSelection();
             dataGridView2.Visible = true;
             dataGridView2.DefaultCellStyle.ForeColor = Color.Blue;
             dataGridView2.DefaultCellStyle.BackColor = Color.Beige;
@@ -586,6 +595,7 @@ namespace Jamakkol
                 }
                 dt.Rows.Add(dataRow);
                 dataGridView1.DataSource = dt;
+                dataGridView1.ClearSelection();
                 dataGridView1.Visible = true;
 
             }
@@ -664,6 +674,7 @@ namespace Jamakkol
                                     convertedDataGridView = InnerPlanets.ChangeSankritNameToEnglish(convertedDataGridView);
                                 }
                                 dataGridView3.DataSource = convertedDataGridView;
+                                dataGridView3.ClearSelection();
                                 if (row == table[13])
                                     break;
                             }

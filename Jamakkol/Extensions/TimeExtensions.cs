@@ -109,5 +109,15 @@ namespace Jamakkol.Extensions
 
         }
 
+        public static int HHTohh(string t)
+        {
+            int hour = int.Parse(t);
+            if (hour > 12)
+            {
+                hour -= 12;
+            }
+            return int.Parse(hour.ToString("D2"));
+        }
+
     }
 }
