@@ -118,6 +118,38 @@ namespace Jamakkol.Extensions
             }
             return int.Parse(hour.ToString("D2"));
         }
+        public static double ConvertHHMMSSToDecimal(int hour, int minute, int second=0)
+        {
+            return hour + (minute / 60) + (second / 3600);
+        }
+
+        public static int[] GetDayLenghtNightLenthInHHMMSS(string lenght)
+        {
+            string[] splitDaylength = lenght.Split(' ');            
+           return new int[] { int.Parse(splitDaylength[0]), int.Parse(splitDaylength[2]), int.Parse(splitDaylength[4]) };
+        }
+
+        public static double ConvertDayLenghtNightLenthInHHMMSSToDemcimal(string lenght)
+        {
+            string[] splitDaylength = lenght.Split(' ');
+            string hour = splitDaylength[0];
+            string minute = splitDaylength[2];
+            string seconds = splitDaylength[4];             
+            string timeString = $"{hour}:{minute}:{seconds}"; // Example time string in hh:mm:ss format
+            TimeSpan time = TimeSpan.Parse(timeString);
+            return time.TotalHours;
+        }
+
+        public static string EachSignDuration(string dayOrNightLenght)
+        {
+            //string dayLength = "12 hours 34 mins 30 sec"; // Example duration of time string
+            TimeSpan timeSpan = TimeSpan.Parse(dayOrNightLenght);
+
+            // Divide the TimeSpan by 12 and format the result as a time string
+            TimeSpan dividedTimeSpan = TimeSpan.FromTicks(timeSpan.Ticks / 12);
+            string dividedTime = string.Format("{0:D2}:{1:D2}:{2:D2}", dividedTimeSpan.Hours, dividedTimeSpan.Minutes, dividedTimeSpan.Seconds);
+            return dividedTime;
+        }
 
     }
 }

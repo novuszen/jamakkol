@@ -140,6 +140,11 @@ namespace Jamakkol
             dataGridView3.DefaultCellStyle.ForeColor = Color.Blue;
             dataGridView3.DefaultCellStyle.BackColor = Color.Beige;
             txtLocation.Text = "Canberra, Australian Capital Territory, Australia";
+
+            dataGridView1.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
+            dataGridView2.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
+            dataGridView3.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
+            dataGridView4.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
         }
         private void btnGetGeoCodes_Click_1(object sender, EventArgs e)
         {
@@ -195,7 +200,7 @@ namespace Jamakkol
             int veedhiSignNo = GetSunVeedhi(dataGridView3);
             int aarudamSignNo = SetAarudam();
             SetMandi();
-            CalculateJamamGrah();
+          //  CalculateJamamGrah(); //Old way of calculating
             int udayamSignNo = CalculateUdayamLagna(isDayTime);
             CalculateKavippu(aarudamSignNo, veedhiSignNo, udayamSignNo);
             Thread.Sleep(500);
@@ -248,6 +253,28 @@ namespace Jamakkol
             dataGridView4.DefaultCellStyle.ForeColor = Color.Blue;
             dataGridView4.DefaultCellStyle.BackColor = Color.Beige;
             dataGridView4.Visible = true;
+            //JamaGrah duration
+            string? dayLength = dataGridView2.CurrentRow.Cells["Day length"].Value.ToString();
+            string? nightLength = dataGridView2.CurrentRow.Cells["Night length"].Value.ToString();
+            List<string> finalJamaPlanets;
+            DateTime currentDate = DateTime.ParseExact(dataGridView1.CurrentRow.Cells["Date"].Value.ToString(), "dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+            TimeSpan currentTime = currentDate.TimeOfDay;
+            if (isDayTime)
+            {
+                 finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(SelectedDate, dayLength, sunriseTime, sunsetTime, currentTime, isDayTime);
+            } else
+            {
+                finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(SelectedDate, nightLength, sunriseTime, sunsetTime, currentTime, isDayTime);
+
+            }
+            label3.Text = finalJamaPlanets[0];
+            label4.Text = finalJamaPlanets[1];
+            label5.Text = finalJamaPlanets[2];
+            label6.Text = finalJamaPlanets[3];
+            label7.Text = finalJamaPlanets[4];
+            label8.Text = finalJamaPlanets[5];
+            label9.Text = finalJamaPlanets[6];
+            label10.Text = finalJamaPlanets[7];
         }
 
         private void ChangeTextBoxColor()
@@ -315,97 +342,98 @@ namespace Jamakkol
             return zodiac;
 
         }
-        private void CalculateJamamGrah()
-        {
-            string weekday = SelectedDate.ToString("dddd");
-            OuterPlanets jamaGraha = new OuterPlanets();
-            List<string> order = jamaGraha.getJamaGraha(weekday, SelectedHour + ":" + SelectedMinutes, isDayTime);
+        //Old method - calculates fixed time 6am-730 slot
+        //private void CalculateJamamGrah()
+        //{
+        //    string weekday = SelectedDate.ToString("dddd");
+        //    OuterPlanets jamaGraha = new OuterPlanets();
+        //    List<string> order = jamaGraha.getJamaGraha(weekday, SelectedHour + ":" + SelectedMinutes, isDayTime);
 
-            switch (order[1])
-            {
-                case "12":
-                    label3.Text = order[2];
-                    label4.Text = order[3];
-                    label5.Text = order[4];
-                    label6.Text = order[5];
-                    label7.Text = order[6];
-                    label8.Text = order[7];
-                    label9.Text = order[8];
-                    label10.Text = order[9];
-                    break;
-                case "10":
+        //    switch (order[1])
+        //    {
+        //        case "12":
+        //            label3.Text = order[2];
+        //            label4.Text = order[3];
+        //            label5.Text = order[4];
+        //            label6.Text = order[5];
+        //            label7.Text = order[6];
+        //            label8.Text = order[7];
+        //            label9.Text = order[8];
+        //            label10.Text = order[9];
+        //            break;
+        //        case "10":
 
-                    label4.Text = order[2];
-                    label5.Text = order[3];
-                    label6.Text = order[4];
-                    label7.Text = order[5];
-                    label8.Text = order[6];
-                    label9.Text = order[7];
-                    label10.Text = order[8];
-                    label3.Text = order[9];
-                    break;
-                case "9":
-                    label5.Text = order[2];
-                    label6.Text = order[3];
-                    label7.Text = order[4];
-                    label8.Text = order[5];
-                    label9.Text = order[6];
-                    label10.Text = order[7];
-                    label3.Text = order[8];
-                    label4.Text = order[9];
-                    break;
-                case "7":
-                    label6.Text = order[2];
-                    label7.Text = order[3];
-                    label8.Text = order[4];
-                    label9.Text = order[5];
-                    label10.Text = order[6];
-                    label3.Text = order[7];
-                    label4.Text = order[8];
-                    label5.Text = order[9];
-                    break;
-                case "6":
-                    label7.Text = order[2];
-                    label8.Text = order[3];
-                    label9.Text = order[4];
-                    label10.Text = order[5];
-                    label3.Text = order[6];
-                    label4.Text = order[7];
-                    label5.Text = order[8];
-                    label6.Text = order[9];
-                    break;
-                case "4":
-                    label8.Text = order[2];
-                    label9.Text = order[3];
-                    label10.Text = order[4];
-                    label3.Text = order[5];
-                    label4.Text = order[6];
-                    label5.Text = order[7];
-                    label6.Text = order[8];
-                    label7.Text = order[9];
-                    break;
-                case "3":
-                    label9.Text = order[2];
-                    label10.Text = order[3];
-                    label3.Text = order[4];
-                    label4.Text = order[5];
-                    label5.Text = order[6];
-                    label6.Text = order[7];
-                    label7.Text = order[8];
-                    label8.Text = order[9];
-                    break;
-                case "1":
-                    label10.Text = order[2];
-                    label3.Text = order[3];
-                    label4.Text = order[4];
-                    label5.Text = order[5];
-                    label6.Text = order[6];
-                    label7.Text = order[7];
-                    label8.Text = order[8];
-                    label9.Text = order[9];
-                    break;
-            }
-        }
+        //            label4.Text = order[2];
+        //            label5.Text = order[3];
+        //            label6.Text = order[4];
+        //            label7.Text = order[5];
+        //            label8.Text = order[6];
+        //            label9.Text = order[7];
+        //            label10.Text = order[8];
+        //            label3.Text = order[9];
+        //            break;
+        //        case "9":
+        //            label5.Text = order[2];
+        //            label6.Text = order[3];
+        //            label7.Text = order[4];
+        //            label8.Text = order[5];
+        //            label9.Text = order[6];
+        //            label10.Text = order[7];
+        //            label3.Text = order[8];
+        //            label4.Text = order[9];
+        //            break;
+        //        case "7":
+        //            label6.Text = order[2];
+        //            label7.Text = order[3];
+        //            label8.Text = order[4];
+        //            label9.Text = order[5];
+        //            label10.Text = order[6];
+        //            label3.Text = order[7];
+        //            label4.Text = order[8];
+        //            label5.Text = order[9];
+        //            break;
+        //        case "6":
+        //            label7.Text = order[2];
+        //            label8.Text = order[3];
+        //            label9.Text = order[4];
+        //            label10.Text = order[5];
+        //            label3.Text = order[6];
+        //            label4.Text = order[7];
+        //            label5.Text = order[8];
+        //            label6.Text = order[9];
+        //            break;
+        //        case "4":
+        //            label8.Text = order[2];
+        //            label9.Text = order[3];
+        //            label10.Text = order[4];
+        //            label3.Text = order[5];
+        //            label4.Text = order[6];
+        //            label5.Text = order[7];
+        //            label6.Text = order[8];
+        //            label7.Text = order[9];
+        //            break;
+        //        case "3":
+        //            label9.Text = order[2];
+        //            label10.Text = order[3];
+        //            label3.Text = order[4];
+        //            label4.Text = order[5];
+        //            label5.Text = order[6];
+        //            label6.Text = order[7];
+        //            label7.Text = order[8];
+        //            label8.Text = order[9];
+        //            break;
+        //        case "1":
+        //            label10.Text = order[2];
+        //            label3.Text = order[3];
+        //            label4.Text = order[4];
+        //            label5.Text = order[5];
+        //            label6.Text = order[6];
+        //            label7.Text = order[7];
+        //            label8.Text = order[8];
+        //            label9.Text = order[9];
+        //            break;
+        //    }
+        //}
 
 
         private int GetSunVeedhi(DataGridView dataGridView)
