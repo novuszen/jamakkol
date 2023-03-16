@@ -1,10 +1,11 @@
 ﻿using System;
 
-public class SunsetTimeCalculator
+public static class SunTimeCalculator
 {
     private const double Zenith = 90.83333333333333; // The angle of the sun at civil twilight
     private const double longitude = 122.4194/* Your longitude here */;
-
+    
+    //NOT WORKING AS EXPEECTED
     public static DateTimeOffset CalculateSunsetTime(double latitude, DateTimeOffset date)
     {
         double offset = -60; // We want to know when the sun is this far below the horizon
@@ -40,7 +41,7 @@ public class SunsetTimeCalculator
         DateTimeOffset sunset = new DateTimeOffset(date.Year, date.Month, date.Day, (int)sunsetHour, (int)sunsetMinute, 0, date.Offset);
         return sunset;
     }
-
+    //NOT WORKING AS EXPEECTED
     public static DateTimeOffset CalculateSunsetTime1(double latitude, DateTimeOffset date)
     {
         double n = Math.Floor(275 * date.Month / 9.0);
