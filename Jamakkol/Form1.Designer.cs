@@ -82,10 +82,9 @@
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView1.BackgroundColor = Color.WhiteSmoke;
             dataGridView1.BorderStyle = BorderStyle.None;
-            dataGridView1.CellBorderStyle = DataGridViewCellBorderStyle.None;
             dataGridView1.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Location = new Point(808, 62);
+            dataGridView1.Location = new Point(808, 183);
             dataGridView1.Name = "dataGridView1";
             dataGridView1.RowHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
             dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
@@ -336,7 +335,7 @@
             dataGridView3.BackgroundColor = Color.WhiteSmoke;
             dataGridView3.BorderStyle = BorderStyle.None;
             dataGridView3.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView3.Location = new Point(808, 116);
+            dataGridView3.Location = new Point(808, 237);
             dataGridView3.Name = "dataGridView3";
             dataGridView3.RowHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
             dataGridView3.RowHeadersVisible = false;
@@ -460,7 +459,7 @@
             dataGridView2.BorderStyle = BorderStyle.None;
             dataGridView2.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
             dataGridView2.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView2.Location = new Point(808, 12);
+            dataGridView2.Location = new Point(808, 129);
             dataGridView2.Name = "dataGridView2";
             dataGridView2.RowHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
             dataGridView2.RowHeadersVisible = false;
@@ -476,13 +475,13 @@
             dataGridView4.BackgroundColor = Color.WhiteSmoke;
             dataGridView4.BorderStyle = BorderStyle.None;
             dataGridView4.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView4.Location = new Point(808, 407);
+            dataGridView4.Location = new Point(808, 518);
             dataGridView4.Name = "dataGridView4";
             dataGridView4.RowHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
             dataGridView4.RowHeadersVisible = false;
             dataGridView4.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.AutoSizeToAllHeaders;
             dataGridView4.RowTemplate.Height = 25;
-            dataGridView4.Size = new Size(754, 144);
+            dataGridView4.Size = new Size(650, 144);
             dataGridView4.TabIndex = 23;
             // 
             // Form1
@@ -490,7 +489,7 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.WhiteSmoke;
-            ClientSize = new Size(1554, 732);
+            ClientSize = new Size(1775, 732);
             Controls.Add(dataGridView4);
             Controls.Add(dataGridView3);
             Controls.Add(dataGridView2);

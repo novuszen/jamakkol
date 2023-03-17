@@ -7,7 +7,10 @@ using Newtonsoft.Json;
 using System.Data;
 using System.Globalization;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using ComboBox = System.Windows.Forms.ComboBox;
 using HtmlDocument = HtmlAgilityPack.HtmlDocument;
+using TextBox = System.Windows.Forms.TextBox;
 
 namespace Jamakkol
 {
@@ -27,8 +30,7 @@ namespace Jamakkol
             get { return dataGridView2; }
         }
 
-        public DataTable WorldCities;
-        public DataTable PanchangData;
+        public DataTable WorldCities;        
 
         public string SelectedHour
         {
@@ -88,6 +90,14 @@ namespace Jamakkol
         }
 
         public string geoNameId;
+        public ComboBox ComboBoxHours()
+        {
+            return comboBoxHours;
+        }
+        public ComboBox ComboBoxMinutes()
+        {
+            return comboBoxMinutes;
+        }
         public Form1()
         {
             InitializeComponent();
@@ -200,7 +210,7 @@ namespace Jamakkol
             int veedhiSignNo = GetSunVeedhi(dataGridView3);
             int aarudamSignNo = SetAarudam();
             SetMandi();
-          //  CalculateJamamGrah(); //Old way of calculating
+            //  CalculateJamamGrah(); //Old way of calculating
             int udayamSignNo = CalculateUdayamLagna(isDayTime);
             CalculateKavippu(aarudamSignNo, veedhiSignNo, udayamSignNo);
             Thread.Sleep(500);
@@ -248,23 +258,27 @@ namespace Jamakkol
             existingDataTable.ImportRow(watchTimePredictionTable.Rows[0]);
             dataGridView4.DataSource = existingDataTable;
             dataGridView4.ClearSelection();
-            panel1.Visible = true;
-            panel2.Visible = true;
             dataGridView4.DefaultCellStyle.ForeColor = Color.Blue;
             dataGridView4.DefaultCellStyle.BackColor = Color.Beige;
-            dataGridView4.Visible = true;
+            dataGridView4.AutoResizeColumns();
+
             //JamaGrah duration
             string? dayLength = dataGridView2.CurrentRow.Cells["Day length"].Value.ToString();
             string? nightLength = dataGridView2.CurrentRow.Cells["Night length"].Value.ToString();
             List<string> finalJamaPlanets;
             DateTime currentDate = DateTime.ParseExact(dataGridView1.CurrentRow.Cells["Date"].Value.ToString(), "dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
             TimeSpan currentTime = currentDate.TimeOfDay;
-            if (isDayTime)
+            if (currentTime < sunriseTime.TimeOfDay)
             {
-                 finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(SelectedDate, dayLength, sunriseTime, sunsetTime, currentTime, isDayTime);
-            } else
+                currentDate = currentDate.AddDays(-1);
+            }
+                if (isDayTime)
             {
-                finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(SelectedDate, nightLength, sunriseTime, sunsetTime, currentTime, isDayTime);
+                finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(currentDate, dayLength, sunriseTime, sunsetTime, currentTime, isDayTime);
+            }
+            else
+            {
+                finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(currentDate, nightLength, sunriseTime, sunsetTime, currentTime, isDayTime);
 
             }
             label3.Text = finalJamaPlanets[0];
@@ -275,6 +289,9 @@ namespace Jamakkol
             label8.Text = finalJamaPlanets[5];
             label9.Text = finalJamaPlanets[6];
             label10.Text = finalJamaPlanets[7];
+            panel1.Visible = true;
+            panel2.Visible = true;
+            dataGridView4.Visible = true;
         }
 
         private void ChangeTextBoxColor()
@@ -297,17 +314,24 @@ namespace Jamakkol
                         textBox.BackColor = Color.Yellow;
                     }
                     // Check if the textbox contains the search text
+                    if (textBox.Text.Contains("Aarudam"))
+                    {
+                        // Set the background color of the matching textbox to yellow
+                        textBox.BackColor = Color.PeachPuff;
+                    }
+                }
+            }
+            foreach (Control control in panel1.Controls)
+            {
+                // Check if the control is a TextBox
+                if (control is TextBox textBox)
+                {
+                    // Check if the textbox contains the search text
                     if (textBox.Text.Contains("Kavippu"))
                     {
                         // Set the background color of the matching textbox to yellow
                         textBox.BackColor = Color.Red;
                         textBox.ForeColor = Color.White;
-                    }
-                    // Check if the textbox contains the search text
-                    if (textBox.Text.Contains("Aarudam"))
-                    {
-                        // Set the background color of the matching textbox to yellow
-                        textBox.BackColor = Color.PeachPuff;
                     }
                 }
             }
@@ -486,17 +510,15 @@ namespace Jamakkol
 
         private async void btnGetGeoCodes_Click(object sender, EventArgs e)
         {
+            DataTable PanchangData;
             dateTimePicker1.ValueChanged += new EventHandler(OnDateTimePickerValueChanged);
             string formattedDate = SelectedDate.ToString("dd/MM/yyyy");
             PanchangData = null;
             PanchangData = await GetSunriseSunSetV2(GeoNameId, formattedDate);
             dataGridView2.DataSource = PanchangData;
             dataGridView2.ClearSelection();
-            dataGridView2.Visible = true;
             dataGridView2.DefaultCellStyle.ForeColor = Color.Blue;
             dataGridView2.DefaultCellStyle.BackColor = Color.Beige;
-            dataGridView2.AutoResizeColumns();
-            dataGridView2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
             dataGridView2.AllowUserToAddRows = false;
 
             PanchangData = null;
@@ -505,14 +527,19 @@ namespace Jamakkol
                 GetLatLan();
                 Task t = GetPlanetaryPositions(GeoNameId);
                 await t;
-                dataGridView1.Visible = true;
-                dataGridView2.Visible = true;
-                dataGridView3.Visible = true;
+                while (!t.IsCompletedSuccessfully)
+                {
+                    Thread.Sleep(2000);
+                }
             }
             else
             {
                 label2.Visible = true;
             }
+            dataGridView2.AutoResizeColumns();
+            dataGridView1.Visible = true;
+            dataGridView2.Visible = true;
+            dataGridView3.Visible = true;
             button1.Enabled = true;
 
         }
@@ -624,7 +651,7 @@ namespace Jamakkol
                 dt.Rows.Add(dataRow);
                 dataGridView1.DataSource = dt;
                 dataGridView1.ClearSelection();
-                dataGridView1.Visible = true;
+
 
             }
             else
@@ -721,7 +748,6 @@ namespace Jamakkol
                 dataGridView3.AutoSizeColumnsMode =
                     DataGridViewAutoSizeColumnsMode.AllCells;
                 dataGridView3.AllowUserToAddRows = false;
-                dataGridView3.Visible = true;
 
             }
         }
@@ -730,7 +756,7 @@ namespace Jamakkol
         {
             GetGeoNameId(txtLocation.Text);
             geoId = GeoNameId;
-            DailyPanchang dailyPanchang = new DailyPanchang();
+            DailyPanchang dailyPanchang = new DailyPanchang(this);
             return await dailyPanchang.GetPanchang(geoId, formattedDate);
         }
 
