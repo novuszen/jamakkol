@@ -30,8 +30,7 @@ namespace Jamakkol
             get { return dataGridView2; }
         }
 
-        public DataTable WorldCities;
-        public DataTable PanchangData;
+        public DataTable WorldCities;        
 
         public string SelectedHour
         {
@@ -91,11 +90,11 @@ namespace Jamakkol
         }
 
         public string geoNameId;
-        public ComboBox GetComboBoxHours()
+        public ComboBox ComboBoxHours()
         {
             return comboBoxHours;
         }
-        public ComboBox GetComboBoxMinutes()
+        public ComboBox ComboBoxMinutes()
         {
             return comboBoxMinutes;
         }
@@ -269,13 +268,17 @@ namespace Jamakkol
             List<string> finalJamaPlanets;
             DateTime currentDate = DateTime.ParseExact(dataGridView1.CurrentRow.Cells["Date"].Value.ToString(), "dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
             TimeSpan currentTime = currentDate.TimeOfDay;
-            if (isDayTime)
+            if (currentTime < sunriseTime.TimeOfDay)
             {
-                finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(SelectedDate, dayLength, sunriseTime, sunsetTime, currentTime, isDayTime);
+                currentDate = currentDate.AddDays(-1);
+            }
+                if (isDayTime)
+            {
+                finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(currentDate, dayLength, sunriseTime, sunsetTime, currentTime, isDayTime);
             }
             else
             {
-                finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(SelectedDate, nightLength, sunriseTime, sunsetTime, currentTime, isDayTime);
+                finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(currentDate, nightLength, sunriseTime, sunsetTime, currentTime, isDayTime);
 
             }
             label3.Text = finalJamaPlanets[0];
@@ -507,6 +510,7 @@ namespace Jamakkol
 
         private async void btnGetGeoCodes_Click(object sender, EventArgs e)
         {
+            DataTable PanchangData;
             dateTimePicker1.ValueChanged += new EventHandler(OnDateTimePickerValueChanged);
             string formattedDate = SelectedDate.ToString("dd/MM/yyyy");
             PanchangData = null;
@@ -752,7 +756,7 @@ namespace Jamakkol
         {
             GetGeoNameId(txtLocation.Text);
             geoId = GeoNameId;
-            DailyPanchang dailyPanchang = new DailyPanchang();
+            DailyPanchang dailyPanchang = new DailyPanchang(this);
             return await dailyPanchang.GetPanchang(geoId, formattedDate);
         }
 
