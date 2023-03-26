@@ -29,5 +29,14 @@ namespace Jamakkol.Extensions
         {
             decimalDegree = degree + (minute / 60) + (second / 3600);
         }
+
+        public static void ConvertStrDMSToDDMMSS(string degrees, out int degree, out int minutes, out int seconds)
+        {
+            string[] parts = degrees.Split('°', '\'', '\'');
+            degree = int.Parse(parts[0]);
+            minutes = int.Parse(parts[1]);
+            seconds = int.Parse(parts[2]);
+
+        }
     }
 }

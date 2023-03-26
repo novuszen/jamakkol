@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using Jamakkol.Extensions;
+using System.Numerics;
 
 namespace Jamakkol.Logic
 {
@@ -9,7 +10,7 @@ namespace Jamakkol.Logic
         public static int GetKavippuSign(int aarudam, int veedhi, int udayam)
         {
             //Count from Aarudam to Veedhi  - note the number
-            int distance =0;
+            int distance = 0;
             string[] zodiacSigns = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12" };
 
             int aarudamSign = Array.IndexOf(zodiacSigns, aarudam.ToString()) + 1;
@@ -27,13 +28,29 @@ namespace Jamakkol.Logic
                 targetNumber = 12;
             }
 
-            if(targetNumber != 1)
-            {             
+            if (targetNumber != 1)
+            {
                 targetNumber = targetNumber - 1;
             }
 
 
             return targetNumber;
         }
+
+        public static string KavippuDegrees(int TimeOfAnalysis)
+        {
+            int degrees, minutes, seconds;
+            double decimalDegrees=0;
+            TimeSpan prasnaMinutesInTimespan = new TimeSpan(0, TimeOfAnalysis, 0);
+            string kavippuDegrees = AarudamCalcs.AarudamDegrees(prasnaMinutesInTimespan);
+            DegreesExtensions.ConvertStrDMSToDDMMSS(kavippuDegrees, out degrees, out minutes, out seconds); ;
+            DegreesExtensions.ConvertDMSToDecimal(degrees, minutes, seconds, out decimalDegrees);
+            decimalDegrees = 30 - decimalDegrees;
+            DegreesExtensions.ConvertDecimalToDMS(decimalDegrees,out degrees, out minutes, out seconds);
+            string finalDegrees = $"{degrees}° {minutes}' {seconds}''";
+            return finalDegrees;
+
+        }
     }
 }
+
