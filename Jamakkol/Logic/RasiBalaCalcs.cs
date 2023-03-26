@@ -22,7 +22,7 @@ namespace Jamakkol.Logic
                 bool kavippu = Regex.IsMatch(udayamTextboxContent, @"\b(Kavippu)\b");
            
             //Note: We don't check planet condition like planet is in own, exalted or enemey's sign etc
-            //if there are no planets sitting in udayam Sirshodaya sign i.e. Gemini, Leo, Virgo, Libra, Scorpio and Aquarius then success
+            //if there are no planets sitting in udayam Sirodaya sign i.e. Gemini, Leo, Virgo, Libra, Scorpio and Aquarius then success
             //if there are no planets sitting in udayam Prushtodaya sign i.e. Aries, Taurus, Cancer, Sagittarius, and Capricorn, then failure
             //if there are no planets sitting in udayam Siroprusthodaya sign i.e. Pisces, then success after delay
             if (containsUdayam && !successPlanets && !failurePlanets && !successAfterDelay && risiginSymbol == 1)
@@ -41,7 +41,7 @@ namespace Jamakkol.Logic
             //if planets Me|MeC|MeR|Ju|JuC|JuR|Ve|VeC|VeR|Ra| posited with udayam then success in any of risign symbols siro, pristo or siraprusto
             if (containsUdayam && successPlanets && !failurePlanets && !successAfterDelay)
                 {
-                    dt.Rows.Add(RisingSignCalled(risiginSymbol), "Success", "Only Sirshodaya planets with Udayam");
+                    dt.Rows.Add(RisingSignCalled(risiginSymbol), "Success", "Only Sirodaya planets with Udayam");
                 }
 
             //if planets Su|Ma|MaC|MaR|Sa|SaC|SaR posited with udayam then indicates failure in any of risign symbols siro, pristo or siraprusto
@@ -53,7 +53,7 @@ namespace Jamakkol.Logic
             //if planets Mo|Ke posited with udayam then indicates success after delay in any of risign symbols siro, pristo or siraprusto
             if (containsUdayam && successAfterDelay && !failurePlanets && !successPlanets)
             {
-                dt.Rows.Add(RisingSignCalled(risiginSymbol), "Success after dealy", "Only Srioprushtodaya planets with Udayam");
+                dt.Rows.Add(RisingSignCalled(risiginSymbol), "Success after dealy", "Only Sriaprushtodaya planets with Udayam");
             }
 
             //In case if combination of planets then check the strength of the planets if more prushtodaya planets then failure, if more sishodaya then success
@@ -97,11 +97,11 @@ namespace Jamakkol.Logic
             switch(balaNumber)
             {
                 case 1:
-                    return "Sirshodaya Rasi";
+                    return "Sirodaya Rasi";
                 case 2:
                     return "Prushtodaya Rasi";
                 case 3:
-                    return "Srioprushtodaya Rasi";
+                    return "Sriaprushtodaya Rasi";
             }
             return "Check manually.";
         }

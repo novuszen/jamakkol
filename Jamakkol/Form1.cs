@@ -30,7 +30,7 @@ namespace Jamakkol
             get { return dataGridView2; }
         }
 
-        public DataTable WorldCities;        
+        public DataTable WorldCities;
 
         public string SelectedHour
         {
@@ -167,6 +167,14 @@ namespace Jamakkol
                     textBox.Text = string.Empty;
                 }
             }
+            foreach (Control control in panel2.Controls)
+            {
+                if (control is TextBox)
+                {
+                    TextBox textBox = (TextBox)control;
+                    textBox.Text = string.Empty;
+                }
+            }
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -272,7 +280,7 @@ namespace Jamakkol
             {
                 currentDate = currentDate.AddDays(-1);
             }
-                if (isDayTime)
+            if (isDayTime)
             {
                 finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(currentDate, dayLength, sunriseTime, sunsetTime, currentTime, isDayTime);
             }
@@ -281,14 +289,14 @@ namespace Jamakkol
                 finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(currentDate, nightLength, sunriseTime, sunsetTime, currentTime, isDayTime);
 
             }
-            label3.Text = finalJamaPlanets[0];
-            label4.Text = finalJamaPlanets[1];
-            label5.Text = finalJamaPlanets[2];
-            label6.Text = finalJamaPlanets[3];
-            label7.Text = finalJamaPlanets[4];
-            label8.Text = finalJamaPlanets[5];
-            label9.Text = finalJamaPlanets[6];
-            label10.Text = finalJamaPlanets[7];
+            txtJamaGraha3.Text = finalJamaPlanets[0];
+            txtJamaGraha4.Text = finalJamaPlanets[1];
+            txtJamaGraha5.Text = finalJamaPlanets[2];
+            txtJamaGraha6.Text = finalJamaPlanets[3];
+            txtJamaGraha7.Text = finalJamaPlanets[4];
+            txtJamaGraha8.Text = finalJamaPlanets[5];
+            txtJamaGraha9.Text = finalJamaPlanets[6];
+            txtJamaGraha10.Text = finalJamaPlanets[7];
             panel1.Visible = true;
             panel2.Visible = true;
             dataGridView4.Visible = true;
@@ -339,8 +347,10 @@ namespace Jamakkol
 
         private void CalculateKavippu(int aarudam, int veedhi, int udayam)
         {
+            string kvpDegrees = KavippuCalcs.KavippuDegrees(int.Parse(SelectedMinutes));
+
             int kavippuSign = KavippuCalcs.GetKavippuSign(aarudam, veedhi, udayam);
-            AppendTextBoxValue(kavippuSign, "Kavippu");
+            AppendTextBoxValue(kavippuSign, $"Kavippu \n{kvpDegrees}");
 
 
         }
@@ -547,9 +557,9 @@ namespace Jamakkol
         public int SetAarudam()
         {
             AarudamCalcs aarudamCalcs = new AarudamCalcs();
-            int sign = aarudamCalcs.AarudaCalculate(int.Parse(SelectedMinutes));
-            AppendTextBoxValue(sign, "Aarudam");
-            return sign;
+            string[] sign = aarudamCalcs.AarudaCalculate(int.Parse(SelectedMinutes)).Split(',');
+            AppendTextBoxValue(int.Parse(sign[0]), $"Aarudam {sign[1]}");
+            return int.Parse(sign[0]);
         }
 
         public void SetMandi()

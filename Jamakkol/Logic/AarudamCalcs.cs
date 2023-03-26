@@ -1,4 +1,7 @@
-﻿namespace Jamakkol.Logic
+﻿using Jamakkol.Extensions;
+using System.Data;
+
+namespace Jamakkol.Logic
 {
     public class AarudamCalcs
     {
@@ -11,7 +14,7 @@
         {
             _formData = new Form1();
         }
-        public int AarudaCalculate(int prasnaMinutes)
+        public string AarudaCalculate(int prasnaMinutes)
         {
             //prasnaMinutes = int.Parse(_formData.SelectedMinutes);
             //getTimeSlot(prasnaMinutes, out slotStart, out slotEnd);
@@ -55,7 +58,9 @@
                     finalAaruda = "Pisces";
                     break;
             }
-            return setAarudam(finalAaruda);
+            TimeSpan prasnaMinutesInTimespan = new TimeSpan(0, prasnaMinutes, 0);
+            string aarudamDegrees = AarudamDegrees(prasnaMinutesInTimespan);
+            return setAarudam(finalAaruda).ToString() + "," + aarudamDegrees;
         }
 
         public int setAarudam(string aarudam)
@@ -102,32 +107,46 @@
                 default: return 0;
             }
         }
+        public static string AarudamDegrees(TimeSpan timeOfAnalysis)
+        {
+            TimeSpan arudaDuration = new TimeSpan(0, 4, 60);
+            int degree = 0, minutes = 0, seconds = 0;
+            double degreesPerMinute = 30.0 / arudaDuration.TotalMinutes;
+            DataTable dt = AarudamTimeSlots();// calculate the proportion
+            foreach (DataRow row in dt.Rows)
+            {
+                TimeSpan aarudamStartingTimeSlot = (TimeSpan)row["Start"];
+                TimeSpan aarudamEndingTimeSlot = (TimeSpan)row["End"];
+                if (timeOfAnalysis >= aarudamStartingTimeSlot && timeOfAnalysis <= aarudamEndingTimeSlot)
+                {
+                    TimeSpan elapsedTime = timeOfAnalysis - aarudamStartingTimeSlot;
+                    double planetTravelled = degreesPerMinute * elapsedTime.TotalMinutes;
+                    DegreesExtensions.ConvertDecimalToDMS(planetTravelled, out degree, out minutes, out seconds);
+                }
+            }
+             string finalDegrees= $"{degree}° { minutes}' {seconds}''";
+            return finalDegrees;
+        }
 
-        //code not in use but a different way to get timeslots
-        //public void getTimeSlot(int inputTime, out int slotStart, out int slotEnd)
-        //{
-        //        int slotDuration = 5; // the duration of each time slot in minutes
-        //        int startTime = 0; // the start time of the first time slot
-        //        int endTime = 60; // the end time of the last time slot
-        //        int start = 0; // the start time of the corresponding time slot
-        //        int end = 0; // the end time of the corresponding time slot
-
-        //        // Find the corresponding time slot for the input time
-        //        for (int i = startTime; i < endTime; i += slotDuration)
-        //        {
-        //            start = i;
-        //            end = i + slotDuration;
-        //            if (inputTime >= start && inputTime < end)
-        //            {
-        //                break;
-        //            }
-        //        }
-
-        //        slotStart = start;
-        //        slotEnd = end;
-        //        // Print the corresponding time slot
-        //        Console.WriteLine("The input time {0}mins belongs to the slot {1}mins to {2}mins.", inputTime, slotStart, slotEnd);
-        //    }
-
+        private static DataTable AarudamTimeSlots()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("Slot", typeof(int));
+            dt.Columns.Add("Start", typeof(TimeSpan));
+            dt.Columns.Add("End", typeof(TimeSpan));
+            dt.Rows.Add(1, new TimeSpan(0, 0, 0), new TimeSpan(0, 4, 59));
+            dt.Rows.Add(2, new TimeSpan(0, 5, 0), new TimeSpan(0, 9, 59));
+            dt.Rows.Add(3, new TimeSpan(0, 10, 0), new TimeSpan(0, 14, 59));
+            dt.Rows.Add(4, new TimeSpan(0, 15, 0), new TimeSpan(0, 19, 59));
+            dt.Rows.Add(5, new TimeSpan(0, 20, 0), new TimeSpan(0, 24, 59));
+            dt.Rows.Add(6, new TimeSpan(0, 25, 0), new TimeSpan(0, 29, 59));
+            dt.Rows.Add(7, new TimeSpan(0, 30, 0), new TimeSpan(0, 34, 59));
+            dt.Rows.Add(8, new TimeSpan(0, 35, 0), new TimeSpan(0, 39, 59));
+            dt.Rows.Add(9, new TimeSpan(0, 40, 0), new TimeSpan(0, 44, 59));
+            dt.Rows.Add(10, new TimeSpan(0, 45, 0), new TimeSpan(0, 49, 59));
+            dt.Rows.Add(11, new TimeSpan(0, 50, 0), new TimeSpan(0, 54, 59));
+            dt.Rows.Add(11, new TimeSpan(0, 55, 0), new TimeSpan(0, 59, 59));
+            return dt;
+        }
     }
 }

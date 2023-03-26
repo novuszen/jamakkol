@@ -45,14 +45,14 @@
             textBox2 = new TextBox();
             textBox1 = new TextBox();
             panel2 = new Panel();
-            label10 = new Label();
-            label9 = new Label();
-            label8 = new Label();
-            label7 = new Label();
-            label6 = new Label();
-            label5 = new Label();
-            label4 = new Label();
-            label3 = new Label();
+            txtJamaGraha9 = new TextBox();
+            txtJamaGraha10 = new TextBox();
+            txtJamaGraha8 = new TextBox();
+            txtJamaGraha7 = new TextBox();
+            txtJamaGraha6 = new TextBox();
+            txtJamaGraha5 = new TextBox();
+            txtJamaGraha4 = new TextBox();
+            txtJamaGraha3 = new TextBox();
             dataGridView3 = new DataGridView();
             panel3 = new Panel();
             txtLocation = new TextBox();
@@ -231,102 +231,115 @@
             // panel2
             // 
             panel2.BackColor = SystemColors.ActiveCaption;
-            panel2.Controls.Add(label10);
-            panel2.Controls.Add(label9);
-            panel2.Controls.Add(label8);
-            panel2.Controls.Add(label7);
-            panel2.Controls.Add(label6);
-            panel2.Controls.Add(label5);
-            panel2.Controls.Add(label4);
-            panel2.Controls.Add(label3);
+            panel2.Controls.Add(txtJamaGraha9);
+            panel2.Controls.Add(txtJamaGraha10);
+            panel2.Controls.Add(txtJamaGraha8);
+            panel2.Controls.Add(txtJamaGraha7);
+            panel2.Controls.Add(txtJamaGraha6);
+            panel2.Controls.Add(txtJamaGraha5);
+            panel2.Controls.Add(txtJamaGraha4);
+            panel2.Controls.Add(txtJamaGraha3);
             panel2.Controls.Add(panel1);
             panel2.Location = new Point(19, 126);
             panel2.Name = "panel2";
-            panel2.Size = new Size(761, 517);
+            panel2.Size = new Size(761, 522);
             panel2.TabIndex = 10;
             // 
-            // label10
+            // txtJamaGraha9
             // 
-            label10.AutoSize = true;
-            label10.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label10.Location = new Point(269, 34);
-            label10.Name = "label10";
-            label10.Size = new Size(60, 20);
-            label10.TabIndex = 7;
-            label10.Text = "label10";
+            txtJamaGraha9.BackColor = Color.FromArgb(224, 224, 224);
+            txtJamaGraha9.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Bold, GraphicsUnit.Point);
+            txtJamaGraha9.ForeColor = Color.Black;
+            txtJamaGraha9.Location = new Point(441, 4);
+            txtJamaGraha9.Multiline = true;
+            txtJamaGraha9.Name = "txtJamaGraha9";
+            txtJamaGraha9.Size = new Size(205, 50);
+            txtJamaGraha9.TabIndex = 17;
+            txtJamaGraha9.TextAlign = HorizontalAlignment.Center;
             // 
-            // label9
+            // txtJamaGraha10
             // 
-            label9.AutoSize = true;
-            label9.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label9.Location = new Point(651, 72);
-            label9.Name = "label9";
-            label9.Size = new Size(51, 20);
-            label9.TabIndex = 6;
-            label9.Text = "label9";
+            txtJamaGraha10.BackColor = Color.FromArgb(224, 224, 224);
+            txtJamaGraha10.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Bold, GraphicsUnit.Point);
+            txtJamaGraha10.ForeColor = Color.Black;
+            txtJamaGraha10.Location = new Point(237, 4);
+            txtJamaGraha10.Multiline = true;
+            txtJamaGraha10.Name = "txtJamaGraha10";
+            txtJamaGraha10.Size = new Size(205, 50);
+            txtJamaGraha10.TabIndex = 16;
+            txtJamaGraha10.TextAlign = HorizontalAlignment.Center;
             // 
-            // label8
+            // txtJamaGraha8
             // 
-            label8.AutoSize = true;
-            label8.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label8.Location = new Point(651, 194);
-            label8.Name = "label8";
-            label8.Size = new Size(51, 20);
-            label8.TabIndex = 5;
-            label8.Text = "label8";
+            txtJamaGraha8.BackColor = Color.FromArgb(224, 224, 224);
+            txtJamaGraha8.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Bold, GraphicsUnit.Point);
+            txtJamaGraha8.ForeColor = Color.Black;
+            txtJamaGraha8.Location = new Point(648, 157);
+            txtJamaGraha8.Multiline = true;
+            txtJamaGraha8.Name = "txtJamaGraha8";
+            txtJamaGraha8.Size = new Size(50, 155);
+            txtJamaGraha8.TabIndex = 15;
+            txtJamaGraha8.TextAlign = HorizontalAlignment.Center;
             // 
-            // label7
+            // txtJamaGraha7
             // 
-            label7.AutoSize = true;
-            label7.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label7.Location = new Point(651, 437);
-            label7.Name = "label7";
-            label7.Size = new Size(51, 20);
-            label7.TabIndex = 4;
-            label7.Text = "label7";
+            txtJamaGraha7.BackColor = Color.FromArgb(224, 224, 224);
+            txtJamaGraha7.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Bold, GraphicsUnit.Point);
+            txtJamaGraha7.ForeColor = Color.Black;
+            txtJamaGraha7.Location = new Point(648, 311);
+            txtJamaGraha7.Multiline = true;
+            txtJamaGraha7.Name = "txtJamaGraha7";
+            txtJamaGraha7.Size = new Size(50, 155);
+            txtJamaGraha7.TabIndex = 14;
+            txtJamaGraha7.TextAlign = HorizontalAlignment.Center;
             // 
-            // label6
+            // txtJamaGraha6
             // 
-            label6.AutoSize = true;
-            label6.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label6.Location = new Point(417, 472);
-            label6.Name = "label6";
-            label6.Size = new Size(51, 20);
-            label6.TabIndex = 3;
-            label6.Text = "label6";
+            txtJamaGraha6.BackColor = Color.FromArgb(224, 224, 224);
+            txtJamaGraha6.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Bold, GraphicsUnit.Point);
+            txtJamaGraha6.ForeColor = Color.Black;
+            txtJamaGraha6.Location = new Point(302, 469);
+            txtJamaGraha6.Multiline = true;
+            txtJamaGraha6.Name = "txtJamaGraha6";
+            txtJamaGraha6.Size = new Size(205, 50);
+            txtJamaGraha6.TabIndex = 13;
+            txtJamaGraha6.TextAlign = HorizontalAlignment.Center;
             // 
-            // label5
+            // txtJamaGraha5
             // 
-            label5.AutoSize = true;
-            label5.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label5.Location = new Point(27, 405);
-            label5.Name = "label5";
-            label5.Size = new Size(51, 20);
-            label5.TabIndex = 2;
-            label5.Text = "label5";
-            label5.TextAlign = ContentAlignment.MiddleLeft;
+            txtJamaGraha5.BackColor = Color.FromArgb(224, 224, 224);
+            txtJamaGraha5.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Bold, GraphicsUnit.Point);
+            txtJamaGraha5.ForeColor = Color.Black;
+            txtJamaGraha5.Location = new Point(98, 469);
+            txtJamaGraha5.Multiline = true;
+            txtJamaGraha5.Name = "txtJamaGraha5";
+            txtJamaGraha5.Size = new Size(205, 50);
+            txtJamaGraha5.TabIndex = 12;
+            txtJamaGraha5.TextAlign = HorizontalAlignment.Center;
             // 
-            // label4
+            // txtJamaGraha4
             // 
-            label4.AutoSize = true;
-            label4.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label4.Location = new Point(27, 281);
-            label4.Name = "label4";
-            label4.Size = new Size(51, 20);
-            label4.TabIndex = 1;
-            label4.Text = "label4";
-            label4.TextAlign = ContentAlignment.MiddleLeft;
+            txtJamaGraha4.BackColor = Color.FromArgb(224, 224, 224);
+            txtJamaGraha4.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Bold, GraphicsUnit.Point);
+            txtJamaGraha4.ForeColor = Color.Black;
+            txtJamaGraha4.Location = new Point(47, 208);
+            txtJamaGraha4.Multiline = true;
+            txtJamaGraha4.Name = "txtJamaGraha4";
+            txtJamaGraha4.Size = new Size(50, 155);
+            txtJamaGraha4.TabIndex = 11;
+            txtJamaGraha4.TextAlign = HorizontalAlignment.Center;
             // 
-            // label3
+            // txtJamaGraha3
             // 
-            label3.AutoSize = true;
-            label3.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label3.Location = new Point(27, 92);
-            label3.Name = "label3";
-            label3.Size = new Size(51, 20);
-            label3.TabIndex = 0;
-            label3.Text = "label3";
-            label3.TextAlign = ContentAlignment.MiddleLeft;
+            txtJamaGraha3.BackColor = Color.FromArgb(224, 224, 224);
+            txtJamaGraha3.Font = new Font("Microsoft Sans Serif", 9.75F, FontStyle.Bold, GraphicsUnit.Point);
+            txtJamaGraha3.ForeColor = Color.Black;
+            txtJamaGraha3.Location = new Point(47, 56);
+            txtJamaGraha3.Multiline = true;
+            txtJamaGraha3.Name = "txtJamaGraha3";
+            txtJamaGraha3.Size = new Size(50, 155);
+            txtJamaGraha3.TabIndex = 10;
+            txtJamaGraha3.TextAlign = HorizontalAlignment.Center;
             // 
             // dataGridView3
             // 
@@ -526,14 +539,6 @@
         private Button btnGetGeoCodes;
         private DataGridView dataGridView2;
         private Button button1;
-        public Label label10;
-        public Label label5;
-        public Label label4;
-        public Label label3;
-        public Label label9;
-        public Label label8;
-        public Label label7;
-        public Label label6;
         public Panel panel2;
         public Panel panel1;
         public TextBox textBox4;
@@ -550,5 +555,13 @@
         private Label label11;
         private TextBox txtLocation;
         private DataGridView dataGridView4;
+        private TextBox txtJamaGraha3;
+        private TextBox txtJamaGraha4;
+        private TextBox txtJamaGraha6;
+        private TextBox txtJamaGraha5;
+        private TextBox txtJamaGraha7;
+        private TextBox txtJamaGraha8;
+        private TextBox txtJamaGraha10;
+        private TextBox txtJamaGraha9;
     }
 }

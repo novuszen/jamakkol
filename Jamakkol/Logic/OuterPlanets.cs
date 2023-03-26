@@ -1,7 +1,6 @@
-﻿using System.Data;
+﻿using Jamakkol.Extensions;
+using System.Data;
 using System.Globalization;
-using System.Windows.Forms;
-using System.Xml;
 
 namespace Jamakkol.Logic
 {
@@ -9,7 +8,7 @@ namespace Jamakkol.Logic
     public class OuterPlanets
     {
 
-        public static List<string> EachSignDurationBasedOn(DateTime selectedDate, string dayOrNightLenght, DateTime sunrise, DateTime sunset, TimeSpan selectedTime, bool isDayTime)
+        public static List<string> EachSignDurationBasedOn(DateTime selectedDate, string dayOrNightLenght, DateTime sunrise, DateTime sunset, TimeSpan timeOfAnalysis, bool isDayTime)
         {
             TimeSpan sunriseTimeSpan = sunrise.TimeOfDay;
             TimeSpan sunsetTimeSpan = sunset.TimeOfDay;
@@ -22,8 +21,8 @@ namespace Jamakkol.Logic
             TimeSpan timeSpan = TimeSpan.Parse(timeString);
 
             // Divide the TimeSpan by 90 and format the result as a time string
-            TimeSpan newTimeSpan = TimeSpan.FromHours(timeSpan.TotalHours / 8);
-            string formattedTimeSpan = newTimeSpan.ToString(@"hh\:mm\:ss");
+            TimeSpan jamaGrahaDurationInADay = TimeSpan.FromHours(timeSpan.TotalHours / 8);
+            string formattedTimeSpan = jamaGrahaDurationInADay.ToString(@"hh\:mm\:ss");
             TimeSpan TimeSpanToAdd = TimeSpan.ParseExact(formattedTimeSpan, @"hh\:mm\:ss", CultureInfo.InvariantCulture);
 
             DataTable dt = new DataTable();
@@ -51,30 +50,32 @@ namespace Jamakkol.Logic
 
             foreach (DataRow row in dt.Rows)
             {
-                TimeSpan start = (TimeSpan)row["Start"];
-                TimeSpan end = (TimeSpan)row["End"];
-                bool isStartTimeMoreThanOneDay = start.TotalDays > 1.0; // Returns true
-                bool isEndTimeMoreThanOneDay = end.TotalDays > 1.0; // Returns true
+                TimeSpan jamaGrahaStartingTimeSlot = (TimeSpan)row["Start"];
+                TimeSpan jamaGrahaEndingTimeSlot = (TimeSpan)row["End"];
+                bool isStartingTimeSlotIsMoreThanOneDay = jamaGrahaStartingTimeSlot.TotalDays > 1.0; // Returns true
+                bool isEndingTimeSlotIsMoreThanOneDay = jamaGrahaEndingTimeSlot.TotalDays > 1.0; // Returns true
 
                 //Add a day if it is night time
-                if ((isStartTimeMoreThanOneDay || isEndTimeMoreThanOneDay) && !dayAdded)
+                if ((isStartingTimeSlotIsMoreThanOneDay || isEndingTimeSlotIsMoreThanOneDay) && !dayAdded)
                 {
-                    selectedTime = selectedTime + TimeSpan.FromDays(1);
+                    timeOfAnalysis = timeOfAnalysis + TimeSpan.FromDays(1);
                     dayAdded = true;
                 }
 
-                if (selectedTime >= start && selectedTime <= end)
+                if (timeOfAnalysis >= jamaGrahaStartingTimeSlot && timeOfAnalysis <= jamaGrahaEndingTimeSlot)
                 {
                     // Current time falls between start and end, so return the row values
                     string[] values = new string[8];
                     for (int i = 0; i < 8; i++)
                     {
-                        values[i] = (string)row[i + 2];
+                        values[i] = row[i + 2].ToString().Substring(0,2);
                     }
                     finalJamaPlanets = string.Join(",", values);
+                    finalJamaPlanets = JamaGrahaDegrees(timeOfAnalysis, jamaGrahaStartingTimeSlot, jamaGrahaEndingTimeSlot, jamaGrahaDurationInADay, finalJamaPlanets);
                 }
             }
 
+            
             return finalJamaPlanets.Split(',').ToList();
             //string dividedTime = string.Format("{0:D2}:{1:D2}:{2:D2}", TimeSpanToAdd.Hours, TimeSpanToAdd.Minutes, TimeSpanToAdd.Seconds);
             //return dividedTime;
@@ -188,6 +189,58 @@ namespace Jamakkol.Logic
                 rowNumber++;
             }
             return dt;
+        }
+        
+        private static string JamaGrahaDegrees(TimeSpan timeOfAnalysis, TimeSpan jamaGrahaStartingTimeSlot, TimeSpan jamaGrahaEndingTimeSlot, TimeSpan jamaGrahaDurationInADay, string listOfJamaGrahaForTheDay)
+        {
+            int degree, minutes, seconds;
+            double degreesPerMinute = 30.0 / jamaGrahaDurationInADay.TotalMinutes;  // calculate the proportion
+            //double result = Math.Round(degreesPerMinute, 2);  // round to 2 decimal places
+            TimeSpan elapsedTime = timeOfAnalysis - jamaGrahaStartingTimeSlot;
+            double planetTravelled = degreesPerMinute * elapsedTime.TotalMinutes;
+
+            double totalzodiacDegrees = 360.0;
+
+            //string finalJamaPlanets;
+            string[] jamaGrahas = listOfJamaGrahaForTheDay.Split(",");
+            for (int i = 0; i < jamaGrahas.Length; i++)
+            {
+                if (i == 1)
+                {
+                    totalzodiacDegrees = 315;
+                }
+                if (i == 2)
+                {
+                    totalzodiacDegrees = 270;
+                }
+                if (i == 3)
+                {
+                    totalzodiacDegrees = 225;
+                }
+                if (i == 4)
+                {
+                    totalzodiacDegrees = 180;
+                }
+                if (i == 5)
+                {
+                    totalzodiacDegrees = 135;
+                }
+                if (i == 6)
+                {
+                    totalzodiacDegrees = 90;
+                }
+                if (i == 7)
+                {
+                    totalzodiacDegrees = planetTravelled * 2;
+                }
+                double planetTravelledInSign = totalzodiacDegrees - planetTravelled;
+                DegreesExtensions.ConvertDecimalToDMS(planetTravelledInSign, out degree, out minutes, out seconds);
+                //jamaGrahas[i] += $"\n {degree}° {minutes}' {seconds}''";
+                //removed seconds
+                jamaGrahas[i] += $"\n {degree}° {minutes}'";                
+               
+            }
+            return string.Join(", ", jamaGrahas);
         }
 
         //    public List<string> getJamaGraha(string day, string stime, bool isDayTime)
@@ -311,21 +364,6 @@ namespace Jamakkol.Logic
         //        }
         //        return jamamList;
         //    }
-
-        //public double JamaGrahaDegrees(string sunrise, string sunset, int currentHour, int currentMinute, int[] daylength)
-        //{
-        //    //take sunrise and convert to timespan
-        //    TimeSpan tSunrise = TimeSpan.Parse(sunrise);
-        //    // convert sunrise to decimal value and this is equal to 360° starting degrees of JamaGraha of the day
-        //    double tSunriseToDecimal = tSunrise.Hours + (tSunrise.Minutes / 60);
-        //    double currentTimeToDecimal = currentHour + (currentMinute / 60);
-        //    string daylength = "12 hours 34 mins 30 sec";
-        //    Conver
-
-        //    return 0;
-
-        //}
-
 
     }
 }
