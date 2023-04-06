@@ -231,7 +231,7 @@ namespace Jamakkol.Logic
                 }
                 if (i == 7)
                 {
-                    totalzodiacDegrees = planetTravelled * 2;
+                    totalzodiacDegrees = 45;
                 }
                 double planetTravelledInSign = totalzodiacDegrees - planetTravelled;
                 DegreesExtensions.ConvertDecimalToDMS(planetTravelledInSign, out degree, out minutes, out seconds);
