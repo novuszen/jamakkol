@@ -276,10 +276,7 @@ namespace Jamakkol
             List<string> finalJamaPlanets;
             DateTime currentDate = DateTime.ParseExact(dataGridView1.CurrentRow.Cells["Date"].Value.ToString(), "dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
             TimeSpan currentTime = currentDate.TimeOfDay;
-            if (currentTime < sunriseTime.TimeOfDay)
-            {
-                currentDate = currentDate.AddDays(-1);
-            }
+
             if (isDayTime)
             {
                 finalJamaPlanets = OuterPlanets.EachSignDurationBasedOn(currentDate, dayLength, sunriseTime, sunsetTime, currentTime, isDayTime);

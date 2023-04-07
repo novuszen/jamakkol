@@ -12,7 +12,16 @@ namespace Jamakkol.Logic
         {
             TimeSpan sunriseTimeSpan = sunrise.TimeOfDay;
             TimeSpan sunsetTimeSpan = sunset.TimeOfDay;
+            DateTime actualSelected =  selectedDate.Date;
+            DateTime actualJamaGraha =  selectedDate.Date;
 
+            //in case anaysis time is before the sunrise time of the selected date then subtract a day 
+            //Also to use the right jama order we need to subtract date
+            if (timeOfAnalysis < sunriseTimeSpan)
+            {
+                actualJamaGraha = actualSelected.AddDays(-1);
+                selectedDate = selectedDate.AddDays(-1);
+            }
             string[] splitDaylength = dayOrNightLenght.Split(' ');
             string hour = splitDaylength[0];
             string minute = splitDaylength[2];
@@ -20,16 +29,18 @@ namespace Jamakkol.Logic
             string timeString = $"{hour}:{minute}:{seconds}"; // Example time string in hh:mm:ss format
             TimeSpan timeSpan = TimeSpan.Parse(timeString);
 
-            // Divide the TimeSpan by 90 and format the result as a time string
+            // Divide the TimeSpan by 8 jama grahas and format the result as a time string
             TimeSpan jamaGrahaDurationInADay = TimeSpan.FromHours(timeSpan.TotalHours / 8);
             string formattedTimeSpan = jamaGrahaDurationInADay.ToString(@"hh\:mm\:ss");
             TimeSpan TimeSpanToAdd = TimeSpan.ParseExact(formattedTimeSpan, @"hh\:mm\:ss", CultureInfo.InvariantCulture);
-
+            
+            //Create data table to store the JamaGraha for the day or night time
             DataTable dt = new DataTable();
-            dt.Columns.Add("Start", typeof(TimeSpan));
-            dt.Columns.Add("End", typeof(TimeSpan));
+            dt.Columns.Add("Start", typeof(DateTime));
+            dt.Columns.Add("End", typeof(DateTime));
             TimeSpan startTimeSpanToAdd;
             TimeSpan endTimeSpanToAdd;
+            bool isDayAdded = false;
             if (isDayTime)
             {
                 startTimeSpanToAdd = sunriseTimeSpan;
@@ -40,45 +51,56 @@ namespace Jamakkol.Logic
             }
             for (int i = 1; i <= 8; i++)
             {
+                DateTime startTimeWithDate;
+                DateTime endTimeWithDate;
                 endTimeSpanToAdd = TimeSpanToAdd.Add(startTimeSpanToAdd);
-                dt.Rows.Add(startTimeSpanToAdd, endTimeSpanToAdd);
+                //if add or subtract a day
+                if (!isDayAdded)
+                {
+                    startTimeWithDate = selectedDate.Date.Add(startTimeSpanToAdd);
+                    endTimeWithDate = selectedDate.Date.Add(endTimeSpanToAdd);
+                } else
+                {
+                    startTimeWithDate = selectedDate.Date.Add(startTimeSpanToAdd).AddDays(-1);
+                    endTimeWithDate = selectedDate.Date.Add(endTimeSpanToAdd).AddDays(-1); 
+                }
+                //In case for the night time analysis we need to adjust the days
+                if (endTimeSpanToAdd.TotalDays >= 1 && !isDayAdded)
+                {
+                    selectedDate = selectedDate.AddDays(1);
+                    isDayAdded = true;
+                }
+                dt.Rows.Add(startTimeWithDate, endTimeWithDate);
                 startTimeSpanToAdd = endTimeSpanToAdd;
             }
-            dt = JamaGrahaTableForWeekDay(selectedDate, dt);
+            dt = JamaGrahaTableForWeekDay(actualJamaGraha, dt);
             string finalJamaPlanets = string.Empty;
             bool dayAdded = false;
 
             foreach (DataRow row in dt.Rows)
             {
-                TimeSpan jamaGrahaStartingTimeSlot = (TimeSpan)row["Start"];
-                TimeSpan jamaGrahaEndingTimeSlot = (TimeSpan)row["End"];
-                bool isStartingTimeSlotIsMoreThanOneDay = jamaGrahaStartingTimeSlot.TotalDays > 1.0; // Returns true
-                bool isEndingTimeSlotIsMoreThanOneDay = jamaGrahaEndingTimeSlot.TotalDays > 1.0; // Returns true
+                DateTime jamaGrahaStartingTimeSlot = (DateTime)row["Start"];
+                DateTime jamaGrahaEndingTimeSlot = (DateTime)row["End"];
 
-                //Add a day if it is night time
-                if ((isStartingTimeSlotIsMoreThanOneDay || isEndingTimeSlotIsMoreThanOneDay) && !dayAdded)
-                {
-                    timeOfAnalysis = timeOfAnalysis + TimeSpan.FromDays(1);
-                    dayAdded = true;
-                }
-
-                if (timeOfAnalysis >= jamaGrahaStartingTimeSlot && timeOfAnalysis <= jamaGrahaEndingTimeSlot)
+                DateTime DateAndTimeOfAnaysis = actualSelected.Date.Add(timeOfAnalysis);
+                
+                if (DateAndTimeOfAnaysis >= jamaGrahaStartingTimeSlot && DateAndTimeOfAnaysis <= jamaGrahaEndingTimeSlot)
                 {
                     // Current time falls between start and end, so return the row values
                     string[] values = new string[8];
                     for (int i = 0; i < 8; i++)
                     {
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
                         values[i] = row[i + 2].ToString().Substring(0,2);
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
                     }
                     finalJamaPlanets = string.Join(",", values);
-                    finalJamaPlanets = JamaGrahaDegrees(timeOfAnalysis, jamaGrahaStartingTimeSlot, jamaGrahaEndingTimeSlot, jamaGrahaDurationInADay, finalJamaPlanets);
+                    finalJamaPlanets = JamaGrahaDegrees(timeOfAnalysis, jamaGrahaStartingTimeSlot.TimeOfDay, jamaGrahaEndingTimeSlot.TimeOfDay, jamaGrahaDurationInADay, finalJamaPlanets);
                 }
-            }
-
+            }            
             
             return finalJamaPlanets.Split(',').ToList();
-            //string dividedTime = string.Format("{0:D2}:{1:D2}:{2:D2}", TimeSpanToAdd.Hours, TimeSpanToAdd.Minutes, TimeSpanToAdd.Seconds);
-            //return dividedTime;
+
         }
 
         public static DataTable JamaGrahaTableForWeekDay(DateTime SelectedDate, DataTable dt)
