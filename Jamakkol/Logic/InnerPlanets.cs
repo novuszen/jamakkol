@@ -123,6 +123,9 @@ namespace Jamakkol.Logic
                     case "MangalC":
                         row["Planet"] = "MaC";
                         break;
+                    case "MangalRC":
+                        row["Planet"] = "MaRC";
+                        break;
                     case "Budha":
                         row["Planet"] = "Me";
                         break;
@@ -132,11 +135,17 @@ namespace Jamakkol.Logic
                     case "BudhaR":
                         row["Planet"] = "MeR";
                         break;
+                    case "BudhaRC":
+                        row["Planet"] = "MeRC";
+                        break;
                     case "Guru":
                         row["Planet"] = "Ju";
                         break;
                     case "GuruR":
                         row["Planet"] = "JuR";
+                        break;
+                    case "GuruRC":
+                        row["Planet"] = "JuRC";
                         break;
                     case "GuruC":
                         row["Planet"] = "JuC";
@@ -150,6 +159,9 @@ namespace Jamakkol.Logic
                     case "ShukraC":
                         row["Planet"] = "VeC";
                         break;
+                    case "ShukraRC":
+                        row["Planet"] = "VeRC";
+                        break;
                     case "Shani":
                         row["Planet"] = "Sa";
                         break;
@@ -158,6 +170,9 @@ namespace Jamakkol.Logic
                         break;
                     case "ShaniC":
                         row["Planet"] = "SaC";
+                        break;
+                    case "ShaniRC":
+                        row["Planet"] = "SaRC";
                         break;
                     case "Rahu":
                         row["Planet"] = "Ra";

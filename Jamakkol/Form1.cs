@@ -717,7 +717,7 @@ namespace Jamakkol
                                 }
                                 unicodeString = System.Net.WebUtility.HtmlDecode(row.InnerText);
                                 innerTextContent = StringExtensions.SplitString(unicodeString);
-                                innerTextContent1 = StringExtensions.SplitString2(innerTextContent[0].Replace(" 🔥", "C ").Replace(" ↺", "R "));
+                                innerTextContent1 = StringExtensions.SplitString2(innerTextContent[0].Replace(" ↺ 🔥", "RC ").Replace(" 🔥", "C ").Replace(" ↺", "R "));
                                 innerTextContent2 = StringExtensions.SplitString3(innerTextContent[1]);
                                 innerTextContent3 = StringExtensions.SplitString4(innerTextContent2[2]);
 
