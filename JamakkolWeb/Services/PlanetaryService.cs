@@ -52,7 +52,7 @@ namespace JamakkolWeb.Services
                 (SwissEph.SE_JUPITER, "Ju"),
                 (SwissEph.SE_VENUS, "Ve"),
                 (SwissEph.SE_SATURN, "Sa"),
-                (SwissEph.SE_TRUE_NODE, "Ra"),
+                (SwissEph.SE_MEAN_NODE, "Ra"),
             };
 
             foreach (var (id, abbr) in planets)
