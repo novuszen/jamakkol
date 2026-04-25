@@ -625,7 +625,8 @@ namespace Jamakkol
             string locationName = txtLocation.Text;
             string date = dateTimePicker1.Value.Date.ToString("dd/MM/yyyy") + " " + comboBoxHours.SelectedItem + ":" + comboBoxMinutes.SelectedItem + ":" + "00";
             using var client = new HttpClient();
-            var response = await Task.Run(() => client.GetAsync($"https://geocode.maps.co/search?q={locationName}"));
+            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "JamakkolApp/1.0 (personal astrology calculator)");
+            var response = await Task.Run(() => client.GetAsync($"https://nominatim.openstreetmap.org/search?q={Uri.EscapeDataString(locationName)}&format=json&limit=1"));
             var responseBody = await Task.Run(() => response.Content.ReadAsStringAsync());
             var geoCodeModel = JsonConvert.DeserializeObject<List<GeoCode>>(responseBody);
             if (geoCodeModel.Count > 0)
