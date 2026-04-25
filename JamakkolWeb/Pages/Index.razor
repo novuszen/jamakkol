@@ -1,0 +1,308 @@
+@page "/"
+@using JamakkolWeb.Extensions
+@using JamakkolWeb.Logic
+@using JamakkolWeb.Services
+@using System.Data
+@using System.Globalization
+@inject SunriseSunsetService SunriseSvc
+@inject PlanetaryService PlanetSvc
+@inject GeoCodeService GeoSvc
+@inject IWebHostEnvironment Env
+
+<PageTitle>Jamakkol Calculator</PageTitle>
+
+<h3>Jamakkol Calculator</h3>
+
+<div class="input-section">
+    <div class="form-row">
+        <label>Location:</label>
+        <input @bind="locationText" @bind:event="oninput" list="cities-list" placeholder="City, State, Country" class="location-input" />
+        <datalist id="cities-list">
+            @foreach (var city in cityAutoComplete.Take(50))
+            {
+                <option value="@city" />
+            }
+        </datalist>
+    </div>
+    <div class="form-row">
+        <label>Date:</label>
+        <input type="date" @bind="selectedDate" />
+        <label>Time:</label>
+        <select @bind="selectedHour">
+            @for (int h = 0; h < 24; h++) { var hh = h; <option value="@hh">@hh.ToString("D2")</option> }
+        </select>
+        :
+        <select @bind="selectedMinute">
+            @for (int m = 0; m < 60; m++) { var mm = m; <option value="@mm">@mm.ToString("D2")</option> }
+        </select>
+    </div>
+    <div class="form-row">
+        <button @onclick="LoadData" disabled="@isLoading" class="btn-primary">Get Data</button>
+    </div>
+    @if (!string.IsNullOrEmpty(errorMsg))
+    {
+        <p class="error">@errorMsg</p>
+    }
+</div>
+
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+
+@if (sunriseSunsetData != null)
+{
+    <h4>Location & Date</h4>
+    <table class="data-table">
+        <tr><th>Latitude</th><th>Longitude</th><th>Place</th><th>Date & Time</th></tr>
+        <tr>
+            <td>@currentLat.ToString("F4")</td>
+            <td>@currentLon.ToString("F4")</td>
+            <td>@locationText</td>
+            <td>@selectedDate.ToString("dd/MM/yyyy") @selectedHour.ToString("D2"):@selectedMinute.ToString("D2")</td>
+        </tr>
+    </table>
+
+    <h4>Sunrise / Sunset</h4>
+    <table class="data-table">
+        <tr>
+            @foreach (DataColumn col in sunriseSunsetData.Columns) { <th>@col.ColumnName</th> }
+        </tr>
+        @foreach (DataRow row in sunriseSunsetData.Rows)
+        {
+            <tr>
+                @foreach (DataColumn col in sunriseSunsetData.Columns) { <td>@row[col]</td> }
+            </tr>
+        }
+    </table>
+
+    <h4>Planetary Positions (Sidereal / Lahiri Ayanamsa)</h4>
+    <table class="data-table">
+        <tr>
+            @foreach (DataColumn col in planetaryData.Columns) { <th>@col.ColumnName</th> }
+        </tr>
+        @foreach (DataRow row in planetaryData.Rows)
+        {
+            <tr>
+                @foreach (DataColumn col in planetaryData.Columns) { <td>@row[col]</td> }
+            </tr>
+        }
+    </table>
+
+    <div class="form-row" style="margin-top:1rem;">
+        <button @onclick="Calculate" class="btn-primary">Calculate Jamakkol</button>
+    </div>
+}
+
+@if (resultsReady)
+{
+    <h4>Zodiac Signs</h4>
+    <div class="zodiac-grid">
+        @foreach (var kv in zodiacBoxes.OrderBy(x => x.Key))
+        {
+            <div class="zodiac-box" style="@GetBoxStyle(kv.Value)">
+                <div class="zodiac-number">@kv.Key</div>
+                <div class="zodiac-content">@((MarkupString)kv.Value.Replace("\n", "<br/>"))</div>
+            </div>
+        }
+    </div>
+
+    <h4>Jama Graha Sequence</h4>
+    <div class="jama-grid">
+        @for (int i = 0; i < jamaGrahas.Count; i++)
+        {
+            <div class="jama-box">@((MarkupString)jamaGrahas[i].Replace("\n", "<br/>"))</div>
+        }
+    </div>
+
+    <h4>Analysis Results</h4>
+    <table class="data-table">
+        <tr><th>Analysis Point</th><th>Result</th><th>Comments</th></tr>
+        @foreach (DataRow row in resultsTable.Rows)
+        {
+            <tr>
+                <td>@row[0]</td>
+                <td class="@GetResultClass(row[1].ToString())">@row[1]</td>
+                <td>@row[2]</td>
+            </tr>
+        }
+    </table>
+}
+
+@code {
+    string locationText = "Canberra, Australian Capital Territory, Australia";
+    DateTime selectedDate = DateTime.Today;
+    int selectedHour = DateTime.Now.Hour;
+    int selectedMinute = DateTime.Now.Minute;
+    bool isLoading = false;
+    string errorMsg = "";
+
+    double currentLat, currentLon;
+    DataTable? sunriseSunsetData;
+    DataTable planetaryData = new DataTable();
+
+    Dictionary<int, string> zodiacBoxes = Enumerable.Range(1, 12).ToDictionary(i => i, i => "");
+    List<string> jamaGrahas = new();
+    DataTable resultsTable = new DataTable();
+    bool resultsReady = false;
+
+    List<string> cityAutoComplete = new();
+    DataTable worldCities = new DataTable();
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            worldCities = WorldCitiesCSVLoader.LoadCSVToDataTable(Env.ContentRootPath);
+            cityAutoComplete = worldCities.Rows.Cast<DataRow>()
+                .Select(r => $"{r["City"]}, {r["SubCountry"]}, {r["Country"]}").ToList();
+        }
+        catch { }
+    }
+
+    async Task LoadData()
+    {
+        isLoading = true;
+        errorMsg = "";
+        resultsReady = false;
+        sunriseSunsetData = null;
+        StateHasChanged();
+
+        try
+        {
+            var geo = await GeoSvc.GeocodeAsync(locationText);
+            if (!geo.HasValue) { errorMsg = "Location not found."; return; }
+            currentLat = geo.Value.lat;
+            currentLon = geo.Value.lon;
+
+            sunriseSunsetData = SunriseSvc.GetPanchang(currentLat, currentLon, selectedDate, selectedHour, selectedMinute);
+
+            DateTime localDt = new DateTime(selectedDate.Year, selectedDate.Month, selectedDate.Day, selectedHour, selectedMinute, 0);
+            DateTime utcDt = TimeZoneInfo.ConvertTimeToUtc(localDt, TimeZoneInfo.Local);
+            planetaryData = PlanetSvc.GetPlanetaryPositions(utcDt, currentLat, currentLon);
+        }
+        catch (Exception ex)
+        {
+            errorMsg = "Error: " + ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    void Calculate()
+    {
+        try
+        {
+            errorMsg = "";
+            zodiacBoxes = Enumerable.Range(1, 12).ToDictionary(i => i, i => "");
+
+            string dateStr = selectedDate.ToString("dd/MM/yyyy");
+            string timeStr = $"{selectedHour:D2}:{selectedMinute:D2}:00";
+
+            DataTable dgv1 = new DataTable();
+            dgv1.Columns.Add("Latitude"); dgv1.Columns.Add("Lat Direction");
+            dgv1.Columns.Add("Longitude"); dgv1.Columns.Add("Lng Direction");
+            dgv1.Columns.Add("Place"); dgv1.Columns.Add("Date");
+            dgv1.Rows.Add(currentLat.ToString(), currentLat >= 0 ? "NORTH" : "SOUTH",
+                          currentLon.ToString(), currentLon >= 0 ? "EAST" : "WEST",
+                          locationText, $"{dateStr} {timeStr}");
+
+            DataTable dgv2 = sunriseSunsetData!;
+            DataTable dgv3 = planetaryData;
+
+            DateTime sunriseDt = DateTime.ParseExact(dgv2.Rows[0]["Sunrise"].ToString()!, "h:mm tt", CultureInfo.InvariantCulture);
+            DateTime sunsetDt = DateTime.ParseExact(dgv2.Rows[0]["Sunset"].ToString()!, "h:mm tt", CultureInfo.InvariantCulture);
+            DateTime formattedCurrentDate = TimeExtensions.FormatDate(selectedDate, selectedHour, selectedMinute);
+            DateTime sunriseTime = TimeExtensions.FormatDate(selectedDate, sunriseDt.Hour, sunriseDt.Minute);
+            DateTime sunsetTime = TimeExtensions.FormatDate(selectedDate, sunsetDt.Hour, sunsetDt.Minute);
+            bool isDayTime = TimeExtensions.IsDaytime(formattedCurrentDate, sunriseTime, sunsetTime);
+
+            // Veedhi
+            var veedhiCalcs = new VeedhiCalcs();
+            string veedhi = veedhiCalcs.SunVeedhi(dgv3);
+            int veedhiSignNo = InnerPlanets.GetZodiacSignNumber(veedhi);
+            if (veedhiSignNo > 0) AppendZodiac(veedhiSignNo, "Veedhi");
+
+            // Aarudam
+            var aarudamCalcs = new AarudamCalcs();
+            string[] aarudamResult = aarudamCalcs.AarudaCalculate(selectedMinute).Split(',');
+            int aarudamSignNo = int.Parse(aarudamResult[0]);
+            AppendZodiac(aarudamSignNo, $"Aarudam {aarudamResult[1]}");
+
+            // Mandi
+            var mandiCalcs = new MandiCalcs();
+            mandiCalcs.GetMandi(dgv1, dgv2, dgv3, out int mandiZodiac, out double mandiDeg, out _);
+            DegreesExtensions.ConvertDecimalToDMS(mandiDeg, out int mh, out int mmn, out int ms);
+            AppendZodiac(mandiZodiac, $"Mandi\n{mh % 30}° {mmn}' {ms}''");
+
+            // Udayam
+            UdayamCalcs.GetUdayamZodiaAndDegrees(dgv1, dgv2, dgv3, isDayTime, out int udayamSignNo, out double udayamDeg);
+            DegreesExtensions.ConvertDecimalToDMS(udayamDeg, out int uh, out int um, out int us);
+            AppendZodiac(udayamSignNo, $"Udayam\n{uh % 30}° {um}' {us}''");
+
+            // Kavippu
+            string kvpDegrees = KavippuCalcs.KavippuDegrees(selectedMinute);
+            int kavippuSign = KavippuCalcs.GetKavippuSign(aarudamSignNo, veedhiSignNo, udayamSignNo);
+            AppendZodiac(kavippuSign, $"Kavippu\n{kvpDegrees}");
+
+            // Inner planets
+            DataTable innerPlanets = InnerPlanets.SetInnerPlanets(dgv3);
+            foreach (DataRow row in innerPlanets.Rows)
+            {
+                int signNo = InnerPlanets.GetZodiacSignNumber(row[1].ToString()!);
+                AppendZodiac(signNo, $"{row[0]} {row[2]}");
+            }
+
+            // Jama Graha
+            string dayOrNightLen = isDayTime
+                ? dgv2.Rows[0]["Day length"].ToString()!
+                : dgv2.Rows[0]["Night length"].ToString()!;
+            DateTime currentDate = DateTime.ParseExact($"{dateStr} {timeStr}", "dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+            TimeSpan currentTime = currentDate.TimeOfDay;
+            jamaGrahas = OuterPlanets.EachSignDurationBasedOn(currentDate, dayOrNightLen, sunriseTime, sunsetTime, currentTime, isDayTime);
+
+            // Results
+            string udayamContent = zodiacBoxes.GetValueOrDefault(udayamSignNo, "");
+            string aarudamContent = zodiacBoxes.GetValueOrDefault(aarudamSignNo, "");
+            DataTable rasiBala = RasiBalaCalcs.ShiroPrustoUbhayodaya(udayamSignNo, udayamContent);
+            DataTable subhaAsubha = SubhaAsubhaAarudam.SubhaAshubhaAarudam(udayamSignNo, aarudamSignNo, udayamContent, aarudamContent);
+            DataTable watchTime = WatchTimePredictionCalcs.WatchTimePredication(
+                TimeExtensions.HHTohh(selectedHour.ToString()), selectedMinute, udayamSignNo, aarudamSignNo);
+
+            resultsTable = rasiBala.Copy();
+            resultsTable.ImportRow(subhaAsubha.Rows[0]);
+            resultsTable.ImportRow(watchTime.Rows[0]);
+
+            resultsReady = true;
+        }
+        catch (Exception ex)
+        {
+            errorMsg = "Calculation error: " + ex.Message;
+        }
+    }
+
+    void AppendZodiac(int sign, string value)
+    {
+        if (sign >= 1 && sign <= 12)
+            zodiacBoxes[sign] = (zodiacBoxes[sign] + "\n" + value).TrimStart('\n');
+    }
+
+    string GetBoxStyle(string content)
+    {
+        if (content.Contains("Kavippu")) return "background:#e74c3c;color:white;";
+        if (content.Contains("Veedhi")) return "background:orange;";
+        if (content.Contains("Udayam")) return "background:yellow;";
+        if (content.Contains("Aarudam")) return "background:PeachPuff;";
+        return "background:#f0f0f0;";
+    }
+
+    string GetResultClass(string? result) => result switch
+    {
+        "Success" => "result-success",
+        "Failure" => "result-failure",
+        _ => ""
+    };
+}
