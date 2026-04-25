@@ -37,7 +37,7 @@ namespace JamakkolWeb.Logic
             isDayTime = currentTime >= sunrise && currentTime <= sunset;
 
             string mandiDegrees = MandiDegrees(weekday, isDayTime);
-            GetZodiacSign(double.Parse(mandiDegrees), out zodiac, out finalZodiacDegrees);
+            GetZodiacSign(double.Parse(mandiDegrees, CultureInfo.InvariantCulture), out zodiac, out finalZodiacDegrees);
         }
 
         public string SunFullDegrees(DataTable dt)
@@ -74,7 +74,7 @@ namespace JamakkolWeb.Logic
             if (row != null)
             {
                 int degrees = Convert.ToInt32(row[degreesColumnName]);
-                return (degrees + double.Parse(transitSunDegrees)).ToString();
+                return (degrees + double.Parse(transitSunDegrees, CultureInfo.InvariantCulture)).ToString(CultureInfo.InvariantCulture);
             }
             return "0";
         }

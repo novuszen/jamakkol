@@ -206,8 +206,8 @@
             dgv1.Columns.Add("Latitude"); dgv1.Columns.Add("Lat Direction");
             dgv1.Columns.Add("Longitude"); dgv1.Columns.Add("Lng Direction");
             dgv1.Columns.Add("Place"); dgv1.Columns.Add("Date");
-            dgv1.Rows.Add(currentLat.ToString(), currentLat >= 0 ? "NORTH" : "SOUTH",
-                          currentLon.ToString(), currentLon >= 0 ? "EAST" : "WEST",
+            dgv1.Rows.Add(currentLat.ToString(CultureInfo.InvariantCulture), currentLat >= 0 ? "NORTH" : "SOUTH",
+                          currentLon.ToString(CultureInfo.InvariantCulture), currentLon >= 0 ? "EAST" : "WEST",
                           locationText, $"{dateStr} {timeStr}");
 
             DataTable dgv2 = sunriseSunsetData!;

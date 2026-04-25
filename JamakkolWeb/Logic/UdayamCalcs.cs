@@ -78,8 +78,9 @@ namespace JamakkolWeb.Logic
         private static double GetAPlanetFullDegrees(DataTable dt, string planetName)
         {
             DataRow[] rows = dt.Select($"Planet = '{planetName}'");
-            if (rows.Length > 0)
-                return double.Parse(rows[0]["Full Degree"].ToString());
+            if (rows.Length > 0 && double.TryParse(rows[0]["Full Degree"]?.ToString(),
+                System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double val))
+                return val;
             return 0;
         }
 

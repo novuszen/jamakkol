@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git checkout *)",
+      "Bash(dotnet new *)",
+      "Bash(dotnet sln *)",
+      "Bash(dotnet add *)",
+      "Bash(dotnet restore *)",
+      "Bash(dotnet build *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(dotnet run *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5000)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5177)",
+      "Bash(cat)",
+      "Bash(dotnet script *)",
+      "Bash(powershell.exe -Command '[System.Reflection.Assembly]::LoadFrom\\('\\\\''__CMDSUB_OUTPUT__/CoordinateSharp.dll'\\\\''\\) | Out-Null; [CoordinateSharp.Celestial].GetProperties\\(\\) | Where-Object { $_.Name -like '\\\\''Sun*'\\\\'' -or $_.Name -like '\\\\''Moon*'\\\\'' } | Select-Object Name, PropertyType | Format-Table')",
+      "Bash(pkill -f \"dotnet run\")",
+      "Bash(taskkill /F /IM JamakkolWeb.exe)",
+      "Bash(pkill -f JamakkolWeb)",
+      "Bash(taskkill /F /PID 66048)",
+      "PowerShell(Stop-Process -Id 66048 -Force -ErrorAction SilentlyContinue)",
+      "Bash(curl -s http://localhost:5207 -o /tmp/page_out.html -w \"%{http_code}\")",
+      "Bash(curl -sL http://localhost:5207 -w \"\\\\n%{http_code}\")",
+      "Bash(curl -sk https://localhost:7133 -w \"\\\\n%{http_code}\")"
+    ]
+  }
+}

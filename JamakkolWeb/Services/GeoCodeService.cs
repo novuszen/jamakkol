@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using System.Globalization;
 
 namespace JamakkolWeb.Services
 {
@@ -19,12 +20,16 @@ namespace JamakkolWeb.Services
         {
             try
             {
-                _http.DefaultRequestHeaders.Remove("User-Agent");
-                _http.DefaultRequestHeaders.Add("User-Agent", "JamakkolWebApp/1.0");
-                var response = await _http.GetAsync($"https://geocode.maps.co/search?q={Uri.EscapeDataString(locationName)}");
+                var request = new HttpRequestMessage(HttpMethod.Get,
+                    $"https://geocode.maps.co/search?q={Uri.EscapeDataString(locationName)}");
+                request.Headers.TryAddWithoutValidation("User-Agent", "JamakkolWebApp/1.0");
+
+                var response = await _http.SendAsync(request);
                 var body = await response.Content.ReadAsStringAsync();
                 var results = JsonConvert.DeserializeObject<List<GeoCodeResult>>(body);
-                if (results?.Count > 0 && double.TryParse(results[0].lat, out double lat) && double.TryParse(results[0].lon, out double lon))
+                if (results?.Count > 0 &&
+                    double.TryParse(results[0].lat, NumberStyles.Float, CultureInfo.InvariantCulture, out double lat) &&
+                    double.TryParse(results[0].lon, NumberStyles.Float, CultureInfo.InvariantCulture, out double lon))
                     return (lat, lon);
             }
             catch (Exception ex)

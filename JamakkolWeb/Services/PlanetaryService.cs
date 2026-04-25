@@ -104,7 +104,7 @@ namespace JamakkolWeb.Services
             row["Nakshatra"] = nakshatra;
             row["Padam"] = padam.ToString();
             row["Nakshatra Lord"] = nakshatraLord;
-            row["Full Degree"] = siderealLong.ToString("F4");
+            row["Full Degree"] = siderealLong.ToString("F4", System.Globalization.CultureInfo.InvariantCulture);
             dt.Rows.Add(row);
         }
 

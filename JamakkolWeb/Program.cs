@@ -1,9 +1,11 @@
+using JamakkolWeb.Data;
 using JamakkolWeb.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
+builder.Services.AddSingleton<WeatherForecastService>();
 builder.Services.AddHttpClient<GeoCodeService>();
 builder.Services.AddSingleton<SunriseSunsetService>();
 builder.Services.AddSingleton<PlanetaryService>();
