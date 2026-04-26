@@ -96,16 +96,30 @@
 
 @if (resultsReady)
 {
-    <h4>Zodiac Signs</h4>
-    <div class="zodiac-grid">
-        @foreach (var kv in zodiacBoxes.OrderBy(x => x.Key))
-        {
-            <div class="zodiac-box" style="@GetBoxStyle(kv.Value)">
-                <div class="zodiac-number">@kv.Key</div>
-                <div class="zodiac-content">@((MarkupString)kv.Value.Replace("\n", "<br/>"))</div>
-            </div>
-        }
-    </div>
+    <h4>Rasi Chart</h4>
+    <table class="rasi-table">
+        <tr>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[12])">@((MarkupString)zodiacBoxes[12].Replace("\n","<br/>"))</td>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[1])">@((MarkupString)zodiacBoxes[1].Replace("\n","<br/>"))</td>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[2])">@((MarkupString)zodiacBoxes[2].Replace("\n","<br/>"))</td>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[3])">@((MarkupString)zodiacBoxes[3].Replace("\n","<br/>"))</td>
+        </tr>
+        <tr>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[11])">@((MarkupString)zodiacBoxes[11].Replace("\n","<br/>"))</td>
+            <td class="rasi-center" rowspan="2" colspan="2"><span class="om-symbol">ॐ</span></td>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[4])">@((MarkupString)zodiacBoxes[4].Replace("\n","<br/>"))</td>
+        </tr>
+        <tr>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[10])">@((MarkupString)zodiacBoxes[10].Replace("\n","<br/>"))</td>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[5])">@((MarkupString)zodiacBoxes[5].Replace("\n","<br/>"))</td>
+        </tr>
+        <tr>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[9])">@((MarkupString)zodiacBoxes[9].Replace("\n","<br/>"))</td>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[8])">@((MarkupString)zodiacBoxes[8].Replace("\n","<br/>"))</td>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[7])">@((MarkupString)zodiacBoxes[7].Replace("\n","<br/>"))</td>
+            <td class="rasi-cell" style="@GetBoxStyle(zodiacBoxes[6])">@((MarkupString)zodiacBoxes[6].Replace("\n","<br/>"))</td>
+        </tr>
+    </table>
 
     <h4>Jama Graha Sequence</h4>
     <div class="jama-grid">
@@ -292,11 +306,12 @@
 
     string GetBoxStyle(string content)
     {
-        if (content.Contains("Kavippu")) return "background:#e74c3c;color:white;";
-        if (content.Contains("Veedhi")) return "background:orange;";
-        if (content.Contains("Udayam")) return "background:yellow;";
-        if (content.Contains("Aarudam")) return "background:PeachPuff;";
-        return "background:#f0f0f0;";
+        if (content.Contains("Kavippu")) return "background:#c0392b;color:white;";
+        if (content.Contains("Veedhi") && content.Contains("Udayam")) return "background:#c0392b;color:white;";
+        if (content.Contains("Veedhi")) return "background:#e67e22;color:white;";
+        if (content.Contains("Udayam")) return "background:#c0392b;color:white;";
+        if (content.Contains("Aarudam")) return "background:#27ae60;color:white;";
+        return "";
     }
 
     string GetResultClass(string? result) => result switch

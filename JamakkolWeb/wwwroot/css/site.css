@@ -74,10 +74,10 @@ a, .btn-link {
 .data-table th { background: beige; color: blue; font-weight: bold; }
 .data-table td { color: blue; background: #fffff8; }
 
-.zodiac-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1rem; }
-.zodiac-box { border: 2px solid #555; border-radius: 4px; padding: 8px; min-height: 80px; font-size: 0.85rem; }
-.zodiac-number { font-weight: bold; font-size: 1.1rem; color: #333; border-bottom: 1px solid #aaa; margin-bottom: 4px; }
-.zodiac-content { white-space: pre-wrap; }
+.rasi-table { border-collapse: collapse; width: 620px; height: 620px; margin-bottom: 1rem; background: #b0c4de; }
+.rasi-cell { border: 2px solid #444; width: 155px; height: 155px; vertical-align: top; padding: 6px; font-size: 0.82rem; font-weight: 600; color: #111; background: #dce8f5; word-break: break-word; }
+.rasi-center { border: 2px solid #444; background: #2e7d32; text-align: center; vertical-align: middle; }
+.om-symbol { font-size: 5rem; color: white; font-family: serif; }
 
 .jama-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: 1rem; }
 .jama-box { border: 1px solid #888; border-radius: 4px; padding: 6px; text-align: center; font-size: 0.8rem; background: #eef; }
